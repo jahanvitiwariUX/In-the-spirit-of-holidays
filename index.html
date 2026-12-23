@@ -84,7 +84,7 @@ textarea{min-height:116px;resize:vertical;font:400 25px/1.2 "Nanum Pen Script",c
 </main>
 <script>
 /* Runs before the heavy parts: colours the waiting card and starts fetching its cover */
-window.LITE=matchMedia('(pointer:coarse)').matches||innerWidth<=860;window.ART=LITE?'art/m/':'art/';
+window.LITE=matchMedia('(pointer:coarse)').matches||innerWidth<=860;window.ART=LITE?'m-':''; /* phones get the smaller pictures, named m-… */
 {const hash=location.hash.match(/^#g=([\w-]+)$/),code=!hash&&location.search.match(/^\?([A-Za-z0-9]{8})(?=[&=]|$)/)?.[1];
 if(hash||code){document.body.classList.remove('make');document.body.classList.add('open')}
 const dress=o=>{const p=[0,1,2,3].includes(o?.p)?o.p:0,g=[0,1,2].includes(o?.g)?o.g:0,i=document.querySelector('#wait i');if(i)i.style.background=['#e9ddc7','#a3192a','#24335a','#e6b3b6'][p];
@@ -126,7 +126,7 @@ let S=fresh();const LATER=true; /* the opening-day choice is parked: new cards a
 
 /* ---------- Pictures: painted ahead of time, a smaller set for phones ---------- */
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.round(w);c.height=Math.round(h);return c};
-const pics=new Map(),pic=n=>{if(!pics.has(n)){const i=new Image();i.src=(/^(fibre|t[pfs]-)/.test(n)?'art/':ART)+n+'.webp';const get=()=>i.decode().then(()=>i);pics.set(n,get().catch(()=>new Promise(r=>setTimeout(r,900)).then(()=>{i.src=i.src+'?r';return get()})).catch(e=>{pics.delete(n);throw e}))}return pics.get(n)};
+const pics=new Map(),pic=n=>{if(!pics.has(n)){const i=new Image();i.src=(/^(fibre|t[pfs]-)/.test(n)?'':ART)+n+'.webp';const get=()=>i.decode().then(()=>i);pics.set(n,get().catch(()=>{i.src=n+'.webp';return get()}).catch(()=>new Promise(r=>setTimeout(r,900)).then(()=>{i.src=n+'.webp?r';return get()})).catch(e=>{pics.delete(n);throw e}))}return pics.get(n)};
 const wrap=(x,s,w)=>s.split('\n').flatMap(p=>{const o=[];let l='';for(let t of p.split(' ')){while(x.measureText(t).width>w&&t.length>1){let k=t.length;while(k>1&&x.measureText(t.slice(0,k)).width>w)k--;if(l){o.push(l);l=''}o.push(t.slice(0,k));t=t.slice(k)}const q=l?l+' '+t:t;if(x.measureText(q).width>w){o.push(l);l=t}else l=q}o.push(l);return o});
 const drawNote=c=>{const w=c.width,h=c.height,x=c.getContext('2d');x.fillStyle='#fbf5e6';x.fillRect(0,0,w,h);for(const y of[.335,.668]){const g=x.createLinearGradient(0,h*y-22,0,h*y+22);g.addColorStop(0,'#0000');g.addColorStop(.48,'#5a452e26');g.addColorStop(.52,'#ffffffa0');g.addColorStop(1,'#fff0');x.fillStyle=g;x.fillRect(0,h*y-22,w,44)}
  x.fillStyle='#27324a';let s=78,ls;do{x.font=`${s}px "Nanum Pen Script",cursive`;ls=wrap(x,S.n.trim()||'Merry Christmas!',w-150);s-=4}while(ls.length*s>h-370&&s>34);s+=4;x.fillText(S.t.trim()?`Dear ${S.t.trim()},`:'Hello you,',75,120);ls.forEach((l,i)=>x.fillText(l,75,120+s*1.35+i*s));x.textAlign='right';x.fillText(S.f.trim()?`love, ${S.f.trim()}`:'with love',w-75,h-70);x.textAlign='left'};
@@ -273,7 +273,7 @@ const save=()=>{try{localStorage.setItem('popup-card',JSON.stringify(S))}catch{}
 const press=(id,n)=>[...$(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n));let custom=false;
 const sync=()=>{press('papers',S.p);press('ribbons',ribbon());press('greets',S.g);press('friends',S.w);press('skies',S.s);press('tunes',S.u?-1:S.m);const w=custom?3:DAYS.findIndex(d=>d[1]===S.d);press('when',w<0?3:w);$('dayL').hidden=w>=0&&w<3};
 const fill=()=>{$('to').value=S.t;$('from').value=S.f;$('note').value=S.n;$('day').value=S.d;const[k,a,b]=S.u.split(':');$('song').value=k==='y'?`https://youtu.be/${a}${+b?'?t='+b:''}`:k==='s'?`https://open.spotify.com/${a}/${b}`:'';songNote();custom=!!S.d&&!DAYS.some(d=>d[1]===S.d);sync()};
-const row=(id,names,cls,f,art)=>{names.forEach((n,i)=>{const b=document.createElement('button');b.className=cls;if(art){const c=typeof art==='string'?new Image():document.createElement('i');if(c.src!==undefined){c.src=`art/${art}-${i}.webp`;c.alt=''}else c.style.background=`linear-gradient(135deg,#ffffff1a,#ffffff4d 40%,#fff0 65%,#0000002e),${art[i]}`;b.append(c);b.setAttribute('aria-label',n);b.title=n}else b.textContent=n;b.onclick=()=>{unlock();f(i);sync();save()};$(id).append(b)})};
+const row=(id,names,cls,f,art)=>{names.forEach((n,i)=>{const b=document.createElement('button');b.className=cls;if(art){const c=typeof art==='string'?new Image():document.createElement('i');if(c.src!==undefined){c.src=`${art}-${i}.webp`;c.alt=''}else c.style.background=`linear-gradient(135deg,#ffffff1a,#ffffff4d 40%,#fff0 65%,#0000002e),${art[i]}`;b.append(c);b.setAttribute('aria-label',n);b.title=n}else b.textContent=n;b.onclick=()=>{unlock();f(i);sync();save()};$(id).append(b)})};
 const peek=o=>{quiet=true;reading=false;setOpen(o)};
 let built=false;const panel=()=>{if(built)return;built=true;
  row('papers',PAPERS.map(p=>p[0]),'sw',i=>{S.p=i;touch('cover');peek(false)},'tp');
