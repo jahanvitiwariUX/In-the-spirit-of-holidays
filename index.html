@@ -66,6 +66,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:100vh}
 label{display:grid;gap:5px}
 input,textarea{width:100%;min-height:46px;padding:9px 13px;border:1px solid #cfcfcc;border-radius:9px;background:#fff}
 textarea{min-height:116px;resize:vertical;font:400 25px/1.2 "Nanum Pen Script",cursive}
+@media(max-width:860px),(max-height:520px){.big{display:none!important}}
 #send{position:sticky;bottom:0;background:#fff;border:0;z-index:2}
 .main{min-height:50px;border:0;border-radius:10px;background:var(--ink);color:#fff}
 @media(max-width:860px){.make #panel{position:fixed;left:0;right:0;bottom:0;height:44vh;height:44dvh;overflow-y:auto;overscroll-behavior:contain;border:0;border-radius:20px 20px 0 0;background:#fff;opacity:.999; /* keeps some browsers from skipping the canvas behind the sheet */ box-shadow:0 -4px 24px #0000001f;z-index:4;transition:transform .45s cubic-bezier(.3,.8,.3,1),visibility 0s}.make.full #panel{transform:translateY(105%);visibility:hidden;transition:transform .45s cubic-bezier(.3,.8,.3,1),visibility 0s .45s}
@@ -75,7 +76,7 @@ textarea{min-height:116px;resize:vertical;font:400 25px/1.2 "Nanum Pen Script",c
   <header><h1>Pop-up Christmas card</h1><p>They lift the cover, a snowy village stands up, and the music starts.</p></header>
   <section><h2>The card</h2><div class="row" id="papers"></div><div class="row" id="greets"></div><h2>The ribbon</h2><div class="row" id="ribbons"></div></section>
   <section><h2>Who’s in the snow</h2><div class="row" id="friends"></div><h2>The sky</h2><div class="row" id="skies"></div></section>
-  <section><h2>The music</h2><div class="row" id="tunes"></div><label for="song">Or paste a YouTube or Spotify link<input id="song" inputmode="url" autocomplete="off" placeholder="https://"></label><p class="mute" id="songMsg" role="status" hidden></p><div class="disc" id="discM"></div></section>
+  <section><h2>The music</h2><div class="row" id="tunes"></div><label for="song" class="big">Or paste a YouTube or Spotify link<input id="song" inputmode="url" autocomplete="off" placeholder="https://"></label><p class="mute big" id="songMsg" role="status" hidden></p><div class="disc" id="discM"></div></section>
   <section><h2>The note</h2><div class="two"><label for="to">To<input id="to" maxlength="18" autocomplete="off" placeholder="their name"></label><label for="from">From<input id="from" maxlength="18" autocomplete="off" placeholder="your name"></label></div>
   <label for="note">Tucked in the snow for them to find<textarea id="note" maxlength="240"></textarea></label></section>
   <section hidden><!-- Saved for later: remove "hidden" here and set LATER to false in the script --><h2>When it opens</h2><div class="row" id="when"></div><label for="day" id="dayL" hidden>Day<input type="date" id="day"></label></section>
@@ -233,14 +234,16 @@ const play=(wait=.5)=>{if(!A)return;stop();const bus=A.createGain();bus.connect(
 const songFrom=t=>{try{const u=new URL(/^https?:/.test(t)?t:'https://'+t),h=u.hostname.replace(/^(www|m|music)\./,''),q=u.searchParams;let id;if(h==='youtu.be')id=u.pathname.slice(1,12);else if(h==='youtube.com')id=q.get('v')||u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]{11})/)?.[1];if(/^[\w-]{11}$/.test(id||'')){const m=(q.get('t')||q.get('start')||'').match(/^(?:(\d+)m)?(\d+)?s?$/);return`y:${id}:${m?Math.min(99999,(+m[1]||0)*60+(+m[2]||0)):0}`}
  const s=h==='open.spotify.com'&&u.pathname.match(/\/(track|album|playlist)\/(\w{22})/);if(s)return`s:${s[1]}:${s[2]}`}catch{}return''};
 const hosted=self===top&&location.protocol!=='file:';
+/* Pasted songs need a visible player, and phones have no room for one: they play the card's carol instead */
+const small=matchMedia('(max-width:860px),(max-height:520px)'),songs=()=>hosted&&!small.matches;
 const eject=()=>{$('disc').replaceChildren();$('discM').replaceChildren()};
 const spin=()=>{eject();const[k,a,b]=S.u.split(':'),f=document.createElement('iframe');f.title='The song for this card';f.allow='autoplay; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';if(k==='y')f.src=`https://www.youtube.com/embed/${a}?autoplay=1&playsinline=1&rel=0&enablejsapi=1&start=${b}&mute=${loud?0:1}&origin=${encodeURIComponent(location.origin)}`;else{f.className='s';f.src=`https://open.spotify.com/embed/${a}/${b}`}f.onload=()=>{if(k==='y')f.contentWindow?.postMessage('{"event":"listening","id":1}','https://www.youtube.com')};$(making()?'discM':'disc').append(f);size()};
 let pend=false,ytOn=false,ask=0;const nudge=t=>{$('tap').textContent=t;$('tap').hidden=!t;room()};
-const music_on=w=>{clearTimeout(ask);nudge('');if(S.u&&hosted){stop();ytOn=false;spin();if(S.u[0]==='s')nudge('press play for the song');else ask=setTimeout(()=>{if(!ytOn&&opened)nudge('press play for the song')},3500)}else{play(w);ask=setTimeout(()=>{if(opened&&loud&&(!A||A.state!=='running'))nudge('tap for music')},600)}},music_off=()=>{pend=false;clearTimeout(ask);nudge('');stop();eject();size()};
-$('tap').onclick=()=>{unlock();if(S.u&&hosted)document.querySelector('.disc iframe:not(.s)')?.contentWindow.postMessage('{"event":"command","func":"playVideo","args":[]}','https://www.youtube.com');else music_on(.05)};
+const music_on=w=>{clearTimeout(ask);nudge('');if(S.u&&songs()){stop();ytOn=false;spin();if(S.u[0]==='s')nudge('press play for the song');else ask=setTimeout(()=>{if(!ytOn&&opened)nudge('press play for the song')},3500)}else{play(w);ask=setTimeout(()=>{if(opened&&loud&&(!A||A.state!=='running'))nudge('tap for music')},600)}},music_off=()=>{pend=false;clearTimeout(ask);nudge('');stop();eject();size()};
+$('tap').onclick=()=>{unlock();if(S.u&&songs())document.querySelector('.disc iframe:not(.s)')?.contentWindow.postMessage('{"event":"command","func":"playVideo","args":[]}','https://www.youtube.com');else music_on(.05)};
 addEventListener('message',e=>{if(e.origin!=='https://www.youtube.com')return;try{const d=JSON.parse(e.data);if((d.info?.playerState??d.info)===1&&/state|info/i.test(d.event)){ytOn=true;clearTimeout(ask);nudge('')}}catch{}});
 document.addEventListener('visibilitychange',()=>{if(!A)return;if(document.hidden)A.suspend?.();else if(music)A.resume?.().catch(()=>{})});
-const songNote=()=>{const m=$('songMsg'),k=S.u[0],bad=$('song').value.trim()&&!S.u;m.hidden=!k&&!bad;m.textContent=bad?'That isn’t a YouTube or Spotify song link. Copy it from the Share button.':(k==='y'?'YouTube song added. It starts as the card opens.':'Spotify song added. They press play, and may hear a preview if they’re not signed in.')+(hosted?'':' Songs play once this site has its own web address. Until then you’ll hear the music box.')};
+const songNote=()=>{const m=$('songMsg'),k=S.u[0],bad=$('song').value.trim()&&!S.u;m.hidden=!k&&!bad;m.textContent=bad?'That isn’t a YouTube or Spotify song link. Copy it from the Share button.':(k==='y'?`YouTube song added. It starts as the card opens. On phones, ${TUNES[S.m][0]} plays instead.`:`Spotify song added. They press play, and may hear a preview if they’re not signed in. On phones, ${TUNES[S.m][0]} plays instead.`)+(hosted?'':' Songs play once this site has its own web address. Until then you’ll hear the music box.')};
 $('snd').onclick=()=>{loud=!loud;unlock();if(out)out.gain.setTargetAtTime(loud?1:0,A.currentTime,.05);$('snd').setAttribute('aria-pressed',loud);document.querySelector('.disc iframe:not(.s)')?.contentWindow.postMessage(JSON.stringify({event:'command',func:loud?'unMute':'mute',args:[]}),'https://www.youtube.com');$('wav').setAttribute('d',loud?'M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11':'M16 9.5l5 5M21 9.5l-5 5')};
 
 /* ---------- Opening and closing ---------- */
@@ -271,7 +274,7 @@ $('exit').onclick=edit;$('back').onclick=()=>{const{t,f}=S;S=fresh();S.t=f;S.f=t
 /* ---------- The panel ---------- */
 const save=()=>{try{localStorage.setItem('popup-card',JSON.stringify(S))}catch{}$('url').hidden=$('wa').hidden=$('msg').hidden=true;$('copy').textContent='Copy the card’s link'};
 const press=(id,n)=>[...$(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n));let custom=false;
-const sync=()=>{press('papers',S.p);press('ribbons',ribbon());press('greets',S.g);press('friends',S.w);press('skies',S.s);press('tunes',S.u?-1:S.m);const w=custom?3:DAYS.findIndex(d=>d[1]===S.d);press('when',w<0?3:w);$('dayL').hidden=w>=0&&w<3};
+const sync=()=>{press('papers',S.p);press('ribbons',ribbon());press('greets',S.g);press('friends',S.w);press('skies',S.s);press('tunes',S.u&&!small.matches?-1:S.m);const w=custom?3:DAYS.findIndex(d=>d[1]===S.d);press('when',w<0?3:w);$('dayL').hidden=w>=0&&w<3};
 const fill=()=>{$('to').value=S.t;$('from').value=S.f;$('note').value=S.n;$('day').value=S.d;const[k,a,b]=S.u.split(':');$('song').value=k==='y'?`https://youtu.be/${a}${+b?'?t='+b:''}`:k==='s'?`https://open.spotify.com/${a}/${b}`:'';songNote();custom=!!S.d&&!DAYS.some(d=>d[1]===S.d);sync()};
 const row=(id,names,cls,f,art)=>{names.forEach((n,i)=>{const b=document.createElement('button');b.className=cls;if(art){const c=typeof art==='string'?new Image():document.createElement('i');if(c.src!==undefined){c.src=`${art}-${i}.webp`;c.alt=''}else c.style.background=`linear-gradient(135deg,#ffffff1a,#ffffff4d 40%,#fff0 65%,#0000002e),${art[i]}`;b.append(c);b.setAttribute('aria-label',n);b.title=n}else b.textContent=n;b.onclick=()=>{unlock();f(i);sync();save()};$(id).append(b)})};
 const peek=o=>{quiet=true;reading=false;setOpen(o)};
@@ -292,7 +295,7 @@ let built=false;const panel=()=>{if(built)return;built=true;
 let copied=0,made={};const site=location.origin+location.pathname;
 const linkFor=card=>{const k=JSON.stringify(card);if(made.k!==k)made={k,p:fetch('api/card',{method:'POST',headers:{'Content-Type':'application/json'},body:k,signal:AbortSignal.timeout?.(6000)}).then(r=>r.ok?r.json():Promise.reject()).then(d=>/^[A-Za-z0-9]{8}$/.test(d.code)?site+'?'+d.code:Promise.reject()).catch(()=>{made={};return site+'#g='+pack(card)})};return made.p};
 $('copy').onclick=async()=>{const m=t=>{$('msg').textContent=t;$('msg').hidden=false},b=$('copy');if(!hosted)return m('Links work once this site has its own web address.');
- clearTimeout(copied);$('msg').hidden=true;b.textContent='Getting your link…';b.disabled=true;const card=clean(S),link=linkFor(card);let ok=true;
+ clearTimeout(copied);$('msg').hidden=true;b.textContent='Getting your link…';b.disabled=true;if(small.matches)S.u='';const card=clean(S),link=linkFor(card);let ok=true;
  /* iPhones only allow copying straight from the tap, so the clipboard is handed the link as a promise */
  try{if(window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({'text/plain':link.then(u=>new Blob([u],{type:'text/plain'}))})]);else throw 0}catch{try{await navigator.clipboard.writeText(await link)}catch{ok=false}}
  const u=await link;b.disabled=false;if(JSON.stringify(clean(S))!==JSON.stringify(card)){b.textContent='Copy the card’s link';return}
@@ -304,7 +307,7 @@ const gift=()=>{const m=location.hash.match(/^#g=([\w-]+)$/);if(!m)return false;
 
 const begin=async()=>{let g=gift();if(window.CARD){let o;try{o=await window.CARD}catch{$('wait').remove();$('hint').textContent='The card couldn’t load. Check your connection, then open the link again.';return}
  if(!o){$('wait').remove();$('hint').textContent='This card isn’t here any more. Cards are kept for 90 days.';$('exit').textContent='make a card';$('exit').hidden=false;$('exit').onclick=()=>{location.href=location.pathname};return}S=clean(o);g=true}
- if(!g)try{const s=localStorage.getItem('popup-card');if(s)S=clean(JSON.parse(s))}catch{}if(!g&&LATER)S.d='';
+ if(!g)try{const s=localStorage.getItem('popup-card');if(s)S=clean(JSON.parse(s))}catch{}if(!g&&LATER)S.d='';if(!g&&small.matches)S.u='';
  if(g){B.remove('make');B.add('open')}
  if(!g){panel();fill()}
  try{build()}catch(e){console.warn(e);$('wait').remove();$('hint').textContent=`This browser can’t show the card in 3D. ${g?`The note says: ${S.n}${S.f?' Love, '+S.f:''}`:''}`;return}
