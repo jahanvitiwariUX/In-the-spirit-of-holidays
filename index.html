@@ -3,6 +3,7 @@
 <title>Pop-up Christmas card</title>
 <meta name="claude:search" content="A pop-up Christmas card maker. Choose the card, gold foil greeting, scene and carol, then write a note. The person who receives it lifts the cover and a cut-paper snowy village stands up inside, with falling snow, lit windows and music box music. Like a 3D greeting card or e-card.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Jahanvi">
 <meta property="og:title" content="There’s a card for you"><meta property="og:description" content="Lift the cover to open it.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Pen+Script&family=Sail&family=Gaegu:wght@300&display=swap">
 <style>
@@ -30,6 +31,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:100vh}
 #disc:empty,.disc:empty{display:none}.disc iframe{display:block;border:0;border-radius:12px;width:100%;height:200px}.disc iframe.s{height:152px}
 #disc{position:absolute;left:18px;bottom:18px;width:230px;z-index:2}
 @media(max-width:860px){#disc{position:static;width:min(320px,calc(100% - 32px));margin:0 auto 14px}.open #cap{min-height:88px;padding-bottom:8px}}
+#by{position:absolute;left:18px;top:14px;z-index:2;height:44px;display:flex;align-items:center;font-size:15px;color:#6f7077;pointer-events:none;transition:color 1.8s}#stage.night #by{color:#b9bcc8}
 #stage :focus-visible{outline-color:currentColor}
 .open main{display:block}.open #panel{display:none}
 #fold{display:none}
@@ -44,6 +46,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:100vh}
 </style>
 <main>
 <section id="stage" aria-label="The card">
+  <p id="by">made by Jahanvi</p>
   <button id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor"/><path id="wav" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button>
   <div id="view"><div id="wait"><i></i></div></div>
   <button id="fold" aria-controls="panel" aria-expanded="true" aria-label="Hide the options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button>
@@ -190,10 +193,10 @@ let th=0,v=0,target=0,held=null,lit=0,rd=0,reading=false,wake=1,opened=false,las
 const V=(a,b,c)=>new T.Vector3(a,b,c);
 let pad=0,padTo=0,visH=1;const phone=matchMedia('(max-width:860px)');
 const room=()=>{padTo=phone.matches&&B.contains('make')?$('cap').offsetHeight+(B.contains('full')?0:$('panel').offsetHeight):0;if(calm)pad=padTo;wake=1};
-const pose=()=>{const flat=1-ease(clamp(th/.7,0,1)),ax=rx*flat,az=rz*flat,up=Math.abs(Math.sin(ax))*D/2+Math.abs(Math.sin(az))*W/2;card.rotation.set(ax,0,-az);card.position.y=up*.95;card.updateMatrixWorld();mats.occ.opacity=.42/(1+up*2.2);const a=Math.PI/2-th,w=$('view').clientWidth,full=$('view').clientHeight,h=visH=Math.max(120,full-pad),as=w/h,k=ease(clamp(th/MAX,0,1));
+const pose=()=>{const flat=1-ease(clamp(th/.7,0,1)),ax=rx*flat,az=rz*flat,up=Math.abs(Math.sin(ax))*D/2+Math.abs(Math.sin(az))*W/2;card.rotation.set(ax,0,-az);card.position.y=up*.95;card.updateMatrixWorld();mats.occ.opacity=.42/(1+up*2.2);const a=Math.PI/2-th,w=$('view').clientWidth,full=$('view').clientHeight,top=phone.matches?26:0,h=visH=Math.max(120,full-pad-top),as=w/h,k=ease(clamp(th/MAX,0,1));
  cover.rotation.x=-th;const vis=th>.03;pops.forEach(p=>{p.g.visible=vis;p.g.rotation.x=a});
  const tan=Math.tan(Math.PI/12),dc=Math.max((phone.matches?2.42:2.62)/tan,(phone.matches?1.7:1.9)/(tan*as))+up*1.35,dop=Math.max(3.32/tan,1.95/(tan*as)),dist=mix(dc,dop,k)*(1+.05*Math.sin(k*Math.PI));
- const dir=V(ox*.1+Math.sin(orb)*k,mix(1,.36,k)+oy*.05,mix(.2,1,k)).normalize(),tg=V(0,mix(0,1.54,k),mix(.05,-.9,k));cam.aspect=as;cam.setViewOffset(w,h,0,0,w,full);cam.position.copy(tg).addScaledVector(dir,dist);cam.lookAt(tg);cam.updateMatrixWorld();
+ const dir=V(ox*.1+Math.sin(orb)*k,mix(1,.36,k)+oy*.05,mix(.2,1,k)).normalize(),tg=V(0,mix(0,1.54,k),mix(.05,-.9,k));cam.aspect=as;cam.setViewOffset(w,h,0,-top,w,full);cam.position.copy(tg).addScaledVector(dir,dist);cam.lookAt(tg);cam.updateMatrixWorld();
  key.intensity=mix(.5,.36,lit);key.color.setRGB(1,mix(.945,.93,lit),mix(.86,1,lit));hemi.intensity=mix(.56,.56,lit);hemi.color.setRGB(mix(1,.72,lit),mix(.98,.8,lit),mix(.95,1,lit));lamp.intensity=lit*1.15*(1+.04*Math.sin(time*5));
  mats.sky.emissiveIntensity=lit*.75;mats.table.opacity=mix(.13,.2,lit)*(1-k*.45);pops.forEach(p=>{if(p.front.emissiveMap)p.front.emissiveIntensity=lit*(.95+.05*Math.sin(time*2.1))});
  /* note: tucked behind the fence, or held up to read */
@@ -236,6 +239,9 @@ const songFrom=t=>{try{const u=new URL(/^https?:/.test(t)?t:'https://'+t),h=u.ho
 const hosted=self===top&&location.protocol!=='file:';
 /* Pasted songs need a visible player, and phones have no room for one: they play the card's carol instead */
 const small=matchMedia('(max-width:860px),(max-height:520px)'),songs=()=>hosted&&!small.matches;
+/* Visitor counts for the owner (Vercel Web Analytics). Only a page name is ever sent: card codes, names and notes are removed */
+const seen=new Set(),count=n=>{if(seen.has(n))return;seen.add(n);window.va?.('pageview',{path:n,route:n})};
+if(hosted&&!/^(localhost|127\.)/.test(location.hostname)){window.va=function(){(window.vaq=window.vaq||[]).push(arguments)};window.va('beforeSend',e=>{const u=new URL(e.url,location.origin);return{...e,url:u.origin+u.pathname}});const a=document.createElement('script');a.defer=true;a.src='/_vercel/insights/script.js';a.dataset.disableAutoTrack='1';document.head.append(a)}
 const eject=()=>{$('disc').replaceChildren();$('discM').replaceChildren()};
 const spin=()=>{eject();const[k,a,b]=S.u.split(':'),f=document.createElement('iframe');f.title='The song for this card';f.allow='autoplay; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';if(k==='y')f.src=`https://www.youtube.com/embed/${a}?autoplay=1&playsinline=1&rel=0&enablejsapi=1&start=${b}&mute=${loud?0:1}&origin=${encodeURIComponent(location.origin)}`;else{f.className='s';f.src=`https://open.spotify.com/embed/${a}/${b}`}f.onload=()=>{if(k==='y')f.contentWindow?.postMessage('{"event":"listening","id":1}','https://www.youtube.com')};$(making()?'discM':'disc').append(f);size()};
 let pend=false,ytOn=false,ask=0;const nudge=t=>{$('tap').textContent=t;$('tap').hidden=!t;room()};
@@ -250,7 +256,7 @@ $('snd').onclick=()=>{loud=!loud;unlock();if(out)out.gain.setTargetAtTime(loud?1
 const making=()=>B.contains('make'),locked=()=>!making()&&!preview&&S.d&&S.d>iso(new Date());
 const say=()=>{const o=opened||target>1;$('hint').textContent=wantOpen?'Folding the village…':locked()?`No peeking! It opens on ${nice(S.d)}.`:reading?'':o?'A note is tucked in the snow':`${making()?'':S.f?`A card from ${S.f}. `:''}${phone.matches?'Tilt it, then lift the bottom edge':'Tilt it in the light, then lift the bottom edge'}`;if(!$('hint').textContent)$('hint').textContent='\u00a0';
  $('go').hidden=locked();$('go').textContent=o?'close the card':'open it for me';$('read').hidden=!o;$('read').textContent=reading?'tuck it back':'read the note';$('back').hidden=!o||making()||preview;$('exit').hidden=!preview;room()};
-const arrive=()=>{opened=true;if(!quiet){if(held)pend=true;else music_on()}say()},leave=()=>{opened=false;reading=false;music_off();say()};
+const arrive=()=>{opened=true;if(!making())count('/card-opened');if(!quiet){if(held)pend=true;else music_on()}say()},leave=()=>{opened=false;reading=false;music_off();say()};
 const setOpen=o=>{if(o&&locked()){v=2.2;wake=1;return}if(o&&!inside){wantOpen=true;say();return}if(!o)wantOpen=false;target=o?MAX:0;if(!o){reading=false;orb=0}say()};
 const setRead=r=>{reading=r;if(r){setOpen(true);$('said').textContent=`${S.t?'Dear '+S.t+', ':''}${S.n} ${S.f?'Love, '+S.f:''}`}say()};
 $('go').onclick=()=>{unlock();quiet=false;setOpen(target<1)};$('read').onclick=()=>{unlock();setRead(!reading)};
@@ -299,7 +305,7 @@ $('copy').onclick=async()=>{const m=t=>{$('msg').textContent=t;$('msg').hidden=f
  /* iPhones only allow copying straight from the tap, so the clipboard is handed the link as a promise */
  try{if(window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({'text/plain':link.then(u=>new Blob([u],{type:'text/plain'}))})]);else throw 0}catch{try{await navigator.clipboard.writeText(await link)}catch{ok=false}}
  const u=await link;b.disabled=false;if(JSON.stringify(clean(S))!==JSON.stringify(card)){b.textContent='Copy the card’s link';return}
- $('wa').href='https://wa.me/?text='+encodeURIComponent('There’s a card for you: '+u);$('wa').hidden=false;$('url').hidden=ok;
+ $('wa').href='https://wa.me/?text='+encodeURIComponent('There’s a card for you: '+u);$('wa').hidden=false;$('url').hidden=ok;count('/link-copied');
  if(ok){b.textContent='Link copied';copied=setTimeout(()=>{b.textContent='Copy the card’s link'},2600)}else{b.textContent='Copy the card’s link';$('url').value=u;$('url').select();m('Your browser blocked copying. Press and hold the link to copy it.')}};
 /* If the page does get zoomed, let the card area pinch back out */
 const vv=window.visualViewport;vv?.addEventListener('resize',()=>{const c=R3?.domElement;if(c)c.style.touchAction=vv.scale>1.02?'auto':''});
@@ -313,7 +319,7 @@ const begin=async()=>{let g=gift();if(window.CARD){let o;try{o=await window.CARD
  try{build()}catch(e){console.warn(e);$('wait').remove();$('hint').textContent=`This browser can’t show the card in 3D. ${g?`The note says: ${S.n}${S.f?' Love, '+S.f:''}`:''}`;return}
  redo.note();document.fonts.load('40px "Nanum Pen Script"','for').then(()=>touch('note')).catch(()=>{});
  for(;;)try{await Promise.all([redo.cover(),put(tx_.cloth,'cloth')]);break}catch{$('hint').textContent='Still trying to load your card…';await new Promise(q=>setTimeout(q,2500))}
- bindView();new ResizeObserver(size).observe($('view'));size();ready=true;if(g)show(false);else{intro=calm?0:2.6;say()}size();$('wait').classList.add('gone');setTimeout(()=>$('wait').remove(),600);requestAnimationFrame(frame);furnish()};
+ bindView();new ResizeObserver(size).observe($('view'));size();ready=true;if(g){show(false);count('/card-received')}else{intro=calm?0:2.6;say();count('/')}size();$('wait').classList.add('gone');setTimeout(()=>$('wait').remove(),600);requestAnimationFrame(frame);furnish()};
 addEventListener('hashchange',()=>{if(ready&&gift()){touch('cover','sky','friend','note');show(false)}});
 begin();
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
