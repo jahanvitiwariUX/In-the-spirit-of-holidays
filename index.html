@@ -301,7 +301,7 @@ const edit=()=>{preview=false;panel();fold(false);B.remove('open');B.add('make')
 const fold=f=>{B.toggle('full',f);$('fold').setAttribute('aria-expanded',!f);$('fold').setAttribute('aria-label',f?'Show the options':'Hide the options');room()};
 $('fold').onclick=()=>{document.activeElement?.blur?.();fold(!B.contains('full'))};phone.addEventListener('change',size);
 $('exit').onclick=edit;document.querySelector('#by a').addEventListener('click',()=>count('/visited-my-x'));
-$('back').onclick=()=>{count('/made-one-back');const{t,f}=S;S=fresh();S.t=f;S.f=t;S.n='';$('note').placeholder=f?`Write something back to ${f}`:'Write something back';try{history.replaceState(null,'',location.pathname)}catch{}touch('cover','sky','friend','note');edit();save()};
+$('back').onclick=()=>{count('/made-one-back');const{t,f}=S;S=fresh();S.t=f;S.f=t;$('note').placeholder=f?`Write something back to ${f}`:'Write something back';try{history.replaceState(null,'',location.pathname)}catch{}touch('cover','sky','friend','note');edit();save()};
 
 /* ---------- The panel ---------- */
 const cta=()=>{const w=S.t.trim(),b=$('copy');b.textContent=w?'Send this card':'Add a name to send it';b.setAttribute('aria-disabled',!w)};
