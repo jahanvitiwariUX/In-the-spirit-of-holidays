@@ -32,6 +32,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:100vh}
 #disc{position:absolute;left:18px;bottom:18px;width:230px;z-index:2}
 @media(max-width:860px){#disc{position:static;width:min(320px,calc(100% - 32px));margin:0 auto 14px}.open #cap{min-height:88px;padding-bottom:8px}}
 #by{position:absolute;left:18px;top:14px;z-index:2;height:44px;display:flex;align-items:center;font-size:15px;color:#6f7077;pointer-events:none;transition:color 1.8s}#stage.night #by{color:#b9bcc8}
+#by a{pointer-events:auto;color:inherit;padding:11px 10px 11px 0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}#by a:hover{text-decoration-color:currentColor}
 #stage :focus-visible{outline-color:currentColor}
 .open main{display:block}.open #panel{display:none}
 #fold{display:none}
@@ -46,7 +47,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:100vh}
 </style>
 <main>
 <section id="stage" aria-label="The card">
-  <p id="by">made by Jahanvi</p>
+  <p id="by">made by&nbsp;<a href="https://x.com/jaanwitty" target="_blank" rel="noopener" aria-label="Jahanvi on X">Jahanvi</a></p>
   <button id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor"/><path id="wav" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button>
   <div id="view"><div id="wait"><i></i></div></div>
   <button id="fold" aria-controls="panel" aria-expanded="true" aria-label="Hide the options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button>
