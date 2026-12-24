@@ -37,7 +37,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:100vh}
 .open main{display:block}.open #panel{display:none}
 #fold{display:none}
 /* Phones: the card fills the screen and the options sit in a sheet that folds away */
-@media(max-width:860px){main{display:block}.make{--sheet:44vh;--sheet:44dvh;overflow:hidden}.make.full{--sheet:0px}
+@media(max-width:860px){main{display:block}.make{--sheet:50vh;--sheet:50dvh;overflow:hidden}.make.full{--sheet:0px}
 .make #stage{position:fixed;inset:0;height:auto}.make #view{position:absolute;inset:0}#view canvas{-webkit-mask:none!important;mask:none!important}
 .make #cap{position:absolute;left:0;right:0;bottom:var(--sheet);min-height:0;padding:0 64px 6px;font-size:20px;pointer-events:none;transition:bottom .45s cubic-bezier(.3,.8,.3,1),color 1.8s}.make #cap button{pointer-events:auto}
 .make:not(.full) #hint{display:none}.make.full #cap{padding:0 20px 26px;font-size:19px}
@@ -73,20 +73,44 @@ textarea{min-height:116px;resize:vertical;font:400 25px/1.2 "Nanum Pen Script",c
 @media(max-width:860px),(max-height:520px){.big{display:none!important}}
 #send{position:sticky;bottom:0;background:#fff;border:0;z-index:2}
 .main{min-height:50px;border:0;border-radius:10px;background:var(--ink);color:#fff}
-@media(max-width:860px){.make #panel{position:fixed;left:0;right:0;bottom:0;height:44vh;height:44dvh;overflow-y:auto;overscroll-behavior:contain;border:0;border-radius:20px 20px 0 0;background:#fff;opacity:.999; /* keeps some browsers from skipping the canvas behind the sheet */ box-shadow:0 -4px 24px #0000001f;z-index:4;transition:transform .45s cubic-bezier(.3,.8,.3,1),visibility 0s}.make.full #panel{transform:translateY(105%);visibility:hidden;transition:transform .45s cubic-bezier(.3,.8,.3,1),visibility 0s .45s}
+@media(max-width:860px){.make #panel{position:fixed;left:0;right:0;bottom:0;height:50vh;height:50dvh;overflow-y:auto;overscroll-behavior:contain;border:0;border-radius:20px 20px 0 0;background:#fff;opacity:.999; /* keeps some browsers from skipping the canvas behind the sheet */ box-shadow:0 -4px 24px #0000001f;z-index:4;transition:transform .45s cubic-bezier(.3,.8,.3,1),visibility 0s}.make.full #panel{transform:translateY(105%);visibility:hidden;transition:transform .45s cubic-bezier(.3,.8,.3,1),visibility 0s .45s}
 #panel>*{padding:18px 20px}#panel header{padding-top:22px}#send{padding:10px 20px 14px}}
 </style>
 <div id="panel">
-  <header><h1>Pop-up greeting card</h1><p>They lift the cover, a snowy village stands up, and the music starts.</p></header>
+  <header><h1>Pop-up greeting card</h1><p>Make one for someone you care about.</p></header>
+  <section><h2>Who is this for?</h2><div class="two"><label for="to">To<input id="to" maxlength="18" autocomplete="off" placeholder="their name"></label><label for="from">From<input id="from" maxlength="18" autocomplete="off" placeholder="your name"></label></div>
+  <label for="note">Your note, tucked in the snow for them to find<textarea id="note" maxlength="240" placeholder="Write them a little note"></textarea></label></section>
   <section><h2>The card</h2><div class="row" id="papers"></div><div class="row" id="greets"></div><h2>The ribbon</h2><div class="row" id="ribbons"></div></section>
   <section><h2>Who’s in the snow</h2><div class="row" id="friends"></div><h2>The sky</h2><div class="row" id="skies"></div></section>
   <section><h2>The music</h2><div class="row" id="tunes"></div><label for="song" class="big">Or paste a YouTube or Spotify link<input id="song" inputmode="url" autocomplete="off" placeholder="https://"></label><p class="mute big" id="songMsg" role="status" hidden></p><div class="disc" id="discM"></div></section>
-  <section><h2>The note</h2><div class="two"><label for="to">To<input id="to" maxlength="18" autocomplete="off" placeholder="their name"></label><label for="from">From<input id="from" maxlength="18" autocomplete="off" placeholder="your name"></label></div>
-  <label for="note">Tucked in the snow for them to find<textarea id="note" maxlength="240"></textarea></label></section>
   <section hidden><!-- Saved for later: remove "hidden" here and set LATER to false in the script --><h2>When it opens</h2><div class="row" id="when"></div><label for="day" id="dayL" hidden>Day<input type="date" id="day"></label></section>
-  <div id="send"><button class="main" id="copy">Copy the card’s link</button><a class="pl" id="wa" target="_blank" rel="noopener" hidden style="text-align:center;color:inherit;text-decoration:none">Send on WhatsApp</a><p id="msg" class="mute" role="status" hidden></p><input id="url" aria-label="Card link" readonly hidden></div>
+  <div id="send"><button class="main" id="copy" aria-disabled="true">Add a name to send it</button></div>
 </div>
 </main>
+<style>
+/* Type and spacing: 22 title, 15 button, 14 text, 16 for anything typed. 24 between groups, 10 under a heading */
+#note::placeholder{color:#767a83;opacity:1}#panel h1{font-size:22px;color:var(--ink)}#panel header p,#panel h2,#panel label,#panel .pl{font-size:14px}#panel h2{color:var(--ink)}#panel label{color:var(--mute)}
+#panel input{font-size:16px;color:var(--ink)}#panel textarea{color:var(--ink)}#panel #copy{font-size:15px}
+#panel header{border-bottom:0;padding-bottom:2px}#panel section h2:not(:first-child){margin-top:12px}
+#copy{transition:background .25s,color .25s}#copy[aria-disabled=true]{background:#e4e3df;color:#5f6068}
+#share{border:0;padding:0;color:inherit;background:#fff;width:min(400px,calc(100% - 32px));border-radius:22px;box-shadow:0 24px 70px #0000004d;overflow:hidden}
+#share::backdrop{background:#11162a8c}
+#share[open]{animation:up .4s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{transform:translateY(46px);opacity:0}}
+#pre{background:var(--bg);height:min(270px,36vh);display:flex;align-items:center;justify-content:center;overflow:hidden}#pre img{height:calc(min(270px,36vh) - 26px);width:auto;max-width:86%;object-fit:contain;animation:up .6s cubic-bezier(.2,.9,.3,1)}
+#share>div:last-child{padding:22px 22px 18px;display:grid;gap:12px;text-align:center}#share h2{font-size:23px;line-height:1.2}
+#ways{display:grid;gap:10px;transition:opacity .2s}#ways.wait{opacity:.4;pointer-events:none}#ways a{display:grid;place-items:center;text-align:center;color:inherit;text-decoration:none}#ways a.main{color:#fff}
+#alt{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}#alt .pl{padding:8px 6px}
+#more{border:0;background:none;min-height:44px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;color:var(--mute)}
+#shut{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;background:none;padding:12px;color:#3a3c43}
+@media(max-width:860px){#share{width:100%;max-width:100%;margin:auto 0 0;border-radius:22px 22px 0 0}}
+</style>
+<dialog id="share" aria-labelledby="ready">
+  <button id="shut" aria-label="Close"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
+  <div id="pre"></div>
+  <div><h2 id="ready"></h2><p class="mute" id="msg" role="status"></p>
+  <div id="ways"><a class="main" id="waL" target="_blank" rel="noopener">Send on WhatsApp</a><div id="alt"><a class="pl" id="sms">Messages</a><button class="pl" id="link">Copy link</button><button class="pl" id="any">More</button></div></div>
+  <input id="url" aria-label="Card link" readonly hidden><button id="more">Make another card</button></div>
+</dialog>
 <script>
 /* Runs before the heavy parts: colours the waiting card and starts fetching its cover */
 window.LITE=matchMedia('(pointer:coarse)').matches||innerWidth<=860;window.ART=LITE?'m-':''; /* phones get the smaller pictures, named m-… */
@@ -259,7 +283,7 @@ const say=()=>{const o=opened||target>1;$('hint').textContent=wantOpen?'Folding 
  $('go').hidden=locked();$('go').textContent=o?'close the card':'open it for me';$('read').hidden=!o;$('read').textContent=reading?'tuck it back':'read the note';$('back').hidden=!o||making()||preview;$('exit').hidden=!preview;room()};
 const arrive=()=>{opened=true;if(!making())count('/card-opened');if(!quiet){if(held)pend=true;else music_on()}say()},leave=()=>{opened=false;reading=false;music_off();say()};
 const setOpen=o=>{if(o&&locked()){v=2.2;wake=1;return}if(o&&!inside){wantOpen=true;say();return}if(!o)wantOpen=false;target=o?MAX:0;if(!o){reading=false;orb=0}say()};
-const setRead=r=>{reading=r;if(r){setOpen(true);$('said').textContent=`${S.t?'Dear '+S.t+', ':''}${S.n} ${S.f?'Love, '+S.f:''}`}say()};
+const setRead=r=>{reading=r;if(r){if(!making())count('/note-read');setOpen(true);$('said').textContent=`${S.t?'Dear '+S.t+', ':''}${S.n} ${S.f?'Love, '+S.f:''}`}say()};
 $('go').onclick=()=>{unlock();quiet=false;setOpen(target<1)};$('read').onclick=()=>{unlock();setRead(!reading)};
 const bindView=()=>{const c=R3.domElement,ray=new T.Raycaster();
  const hit=(e,o)=>{const r=c.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);return ray.intersectObject(o)[0]};
@@ -276,13 +300,15 @@ const show=pv=>{preview=pv;fold(false);intro=calm?0:2.6;orb=0;B.remove('make');B
 const edit=()=>{preview=false;panel();fold(false);B.remove('open');B.add('make');fill();setOpen(false);size();scrollTo(0,0)};
 const fold=f=>{B.toggle('full',f);$('fold').setAttribute('aria-expanded',!f);$('fold').setAttribute('aria-label',f?'Show the options':'Hide the options');room()};
 $('fold').onclick=()=>{document.activeElement?.blur?.();fold(!B.contains('full'))};phone.addEventListener('change',size);
-$('exit').onclick=edit;$('back').onclick=()=>{const{t,f}=S;S=fresh();S.t=f;S.f=t;try{history.replaceState(null,'',location.pathname)}catch{}touch('cover','sky','friend','note');edit();save()};
+$('exit').onclick=edit;document.querySelector('#by a').addEventListener('click',()=>count('/visited-my-x'));
+$('back').onclick=()=>{count('/made-one-back');const{t,f}=S;S=fresh();S.t=f;S.f=t;S.n='';$('note').placeholder=f?`Write something back to ${f}`:'Write something back';try{history.replaceState(null,'',location.pathname)}catch{}touch('cover','sky','friend','note');edit();save()};
 
 /* ---------- The panel ---------- */
-const save=()=>{try{localStorage.setItem('popup-card',JSON.stringify(S))}catch{}$('url').hidden=$('wa').hidden=$('msg').hidden=true;$('copy').textContent='Copy the card’s link'};
+const cta=()=>{const w=S.t.trim(),b=$('copy');b.textContent=w?'Send this card':'Add a name to send it';b.setAttribute('aria-disabled',!w)};
+const save=()=>{count('/started-making');try{localStorage.setItem('popup-card',JSON.stringify(S))}catch{}cta()};
 const press=(id,n)=>[...$(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n));let custom=false;
 const sync=()=>{press('papers',S.p);press('ribbons',ribbon());press('greets',S.g);press('friends',S.w);press('skies',S.s);press('tunes',S.u&&!small.matches?-1:S.m);const w=custom?3:DAYS.findIndex(d=>d[1]===S.d);press('when',w<0?3:w);$('dayL').hidden=w>=0&&w<3};
-const fill=()=>{$('to').value=S.t;$('from').value=S.f;$('note').value=S.n;$('day').value=S.d;const[k,a,b]=S.u.split(':');$('song').value=k==='y'?`https://youtu.be/${a}${+b?'?t='+b:''}`:k==='s'?`https://open.spotify.com/${a}/${b}`:'';songNote();custom=!!S.d&&!DAYS.some(d=>d[1]===S.d);sync()};
+const fill=()=>{$('to').value=S.t;$('from').value=S.f;$('note').value=S.n;$('day').value=S.d;const[k,a,b]=S.u.split(':');$('song').value=k==='y'?`https://youtu.be/${a}${+b?'?t='+b:''}`:k==='s'?`https://open.spotify.com/${a}/${b}`:'';songNote();cta();custom=!!S.d&&!DAYS.some(d=>d[1]===S.d);sync()};
 const row=(id,names,cls,f,art)=>{names.forEach((n,i)=>{const b=document.createElement('button');b.className=cls;if(art){const c=typeof art==='string'?new Image():document.createElement('i');if(c.src!==undefined){c.src=`${art}-${i}.webp`;c.alt=''}else c.style.background=`linear-gradient(135deg,#ffffff1a,#ffffff4d 40%,#fff0 65%,#0000002e),${art[i]}`;b.append(c);b.setAttribute('aria-label',n);b.title=n}else b.textContent=n;b.onclick=()=>{unlock();f(i);sync();save()};$(id).append(b)})};
 const peek=o=>{quiet=true;reading=false;setOpen(o)};
 let built=false;const panel=()=>{if(built)return;built=true;
@@ -301,13 +327,19 @@ let built=false;const panel=()=>{if(built)return;built=true;
 /* Copying saves the card and gives a short link. If saving fails, the card is packed into a longer link instead, so copying always works */
 let copied=0,made={};const site=location.origin+location.pathname;
 const linkFor=card=>{const k=JSON.stringify(card);if(made.k!==k)made={k,p:fetch('api/card',{method:'POST',headers:{'Content-Type':'application/json'},body:k,signal:AbortSignal.timeout?.(6000)}).then(r=>r.ok?r.json():Promise.reject()).then(d=>/^[A-Za-z0-9]{8}$/.test(d.code)?site+'?'+d.code:Promise.reject()).catch(()=>{made={};return site+'#g='+pack(card)})};return made.p};
-$('copy').onclick=async()=>{const m=t=>{$('msg').textContent=t;$('msg').hidden=false},b=$('copy');if(!hosted)return m('Links work once this site has its own web address.');
- clearTimeout(copied);$('msg').hidden=true;b.textContent='Getting your link…';b.disabled=true;if(small.matches)S.u='';const card=clean(S),link=linkFor(card);let ok=true;
- /* iPhones only allow copying straight from the tap, so the clipboard is handed the link as a promise */
- try{if(window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({'text/plain':link.then(u=>new Blob([u],{type:'text/plain'}))})]);else throw 0}catch{try{await navigator.clipboard.writeText(await link)}catch{ok=false}}
- const u=await link;b.disabled=false;if(JSON.stringify(clean(S))!==JSON.stringify(card)){b.textContent='Copy the card’s link';return}
- $('wa').href='https://wa.me/?text='+encodeURIComponent('There’s a card for you: '+u);$('wa').hidden=false;$('url').hidden=ok;count('/link-copied');
- if(ok){b.textContent='Link copied';copied=setTimeout(()=>{b.textContent='Copy the card’s link'},2600)}else{b.textContent='Copy the card’s link';$('url').value=u;$('url').select();m('Your browser blocked copying. Press and hold the link to copy it.')}};
+/* A picture of their own card, closed and slightly turned, taken from the 3D scene */
+const portrait=()=>{const k=[th,v,lit,rd,rx,rz,ox,oy,pad];th=v=lit=rd=ox=oy=0;rx=.1;rz=-.2;pose();stale=1;const fl=[];scene.traverse(o=>{if(o.isPoints&&o.visible){fl.push(o);o.visible=false}});draw();fl.forEach(o=>o.visible=true);const c=R3.domElement,q=[];for(const x of[-1,1])for(const z of[0,D])q.push(coverMesh.parent.localToWorld(new T.Vector3(x*W/2,0,z)).project(cam));
+ const X=q.map(p=>(p.x+1)/2*c.width),Y=q.map(p=>(1-p.y)/2*c.height),m=c.height*.035,x=Math.min(...X)-m,y=Math.min(...Y)-m,o=cv(Math.max(...X)-x+m,Math.max(...Y)-y+m*1.6);o.getContext('2d').drawImage(c,-x,-y);[th,v,lit,rd,rx,rz,ox,oy,pad]=k;stale=wake=1;pose();draw();return o.toDataURL()};
+const sent=n=>{count(n);count('/sent')};let url='';
+$('copy').onclick=async()=>{if(!S.t.trim()){$('to').scrollIntoView({block:'center'});$('to').focus();return}if(!ready)return;if(small.matches)S.u='';const card=clean(S),who=S.t.trim(),box=$('share'),im=new Image();im.alt='Your card';im.src=portrait();$('pre').replaceChildren(im);
+ $('ready').textContent=who?`${who}’s card is ready`:'Your card is ready';$('msg').textContent=hosted?'Now share it. The surprise starts when they lift the cover.':'Links work once this site has its own web address.';$('url').hidden=true;$('link').textContent='Copy link';$('ways').classList.add('wait');box.showModal();if(!hosted)return;
+ count('/share-opened');const nm=x=>x.toLowerCase().replace(/[^a-z]+/g,'-');for(const x of['card/'+nm(PAPERS[S.p][0]),'ribbon/'+nm(RIBBONS[ribbon()][0]),'greeting/'+nm(GREETS[S.g].join(' ')),'friend/'+nm(FRIENDS[S.w]),'sky/'+nm(SKIES[S.s][0]),'music/'+(S.u?'own-song':nm(TUNES[S.m][0]))])count('/picked/'+x);
+ url=await linkFor(card);const t=`${who?who+', there':'There'}’s a card for you: ${url}`;$('waL').href='https://wa.me/?text='+encodeURIComponent(t);$('sms').href='sms:?&body='+encodeURIComponent(t);$('any').onclick=()=>navigator.share({text:t}).then(()=>sent('/shared-other-app')).catch(()=>{});$('ways').classList.remove('wait')};
+$('sms').hidden=!matchMedia('(pointer:coarse)').matches;$('any').hidden=!navigator.share;
+$('waL').onclick=()=>sent('/whatsapp-tapped');$('sms').onclick=()=>sent('/messages-tapped');
+$('link').onclick=async()=>{sent('/link-copied');try{await navigator.clipboard.writeText(url);$('link').textContent='Copied ✓';$('msg').textContent='Link copied. Paste it to them anywhere.';clearTimeout(copied);copied=setTimeout(()=>{$('link').textContent='Copy link'},2600)}catch{$('url').value=url;$('url').hidden=false;$('url').select();$('msg').textContent='Press and hold the link to copy it.'}};
+$('shut').onclick=()=>$('share').close();$('share').onclick=e=>{if(e.target===$('share'))$('share').close()};
+$('more').onclick=()=>{$('share').close();S.t='';S.n=fresh().n;$('note').placeholder='Write them a little note';touch('note');fill();save();peek(false);$('panel').scrollTop=0;$('to').focus()};
 /* If the page does get zoomed, let the card area pinch back out */
 const vv=window.visualViewport;vv?.addEventListener('resize',()=>{const c=R3?.domElement;if(c)c.style.touchAction=vv.scale>1.02?'auto':''});
 const gift=()=>{const m=location.hash.match(/^#g=([\w-]+)$/);if(!m)return false;try{S=unpack(m[1]);return true}catch{return false}};
