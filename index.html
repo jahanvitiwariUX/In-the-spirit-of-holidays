@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Pop-up greeting card</title>
-<meta name="claude:search" content="A pop-up greeting card maker. Choose the card, gold foil greeting, scene and carol, then write a note. The person who receives it lifts the cover and a cut-paper snowy village stands up inside, with falling snow, lit windows and music box music. Like a 3D greeting card or e-card.">
+<meta name="claude:search" content="A pop-up New Year card maker. Choose a card with fireworks, lanterns or a wreath, its colour and a tune, then write a note. The person who receives it lifts the foil cover and a cut-paper scene stands up inside, with moving fireworks or floating lanterns. Like a 3D greeting card or e-card.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="author" content="Jahanvi">
-<meta property="og:title" content="There’s a card for you"><meta property="og:description" content="Lift the cover to open it.">
+<!-- Piano sound: Salamander Grand Piano by Alexander Holm, CC BY 3.0, creativecommons.org/licenses/by/3.0. The tunes were arranged from it and softened. -->
+<meta property="og:title" content="There’s a card for you"><meta property="og:description" content="Lift the cover to open it."><meta property="og:type" content="website"><meta property="og:image" content="https://in-the-spirit-of-holidays.vercel.app/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Pen+Script&family=Sail&family=Gaegu:wght@300&display=swap">
 <style>
 :root{color-scheme:light;--ink:#1d1f24;--mute:#666a73;--line:#e4e4e2;--bg:#f3f2ef}
@@ -80,8 +81,8 @@ textarea{min-height:116px;resize:vertical;font:400 25px/1.2 "Nanum Pen Script",c
   <header><h1>Pop-up greeting card</h1><p>Make one for someone you care about.</p></header>
   <section><h2>Who is this for?</h2><div class="two"><label for="to">To<input id="to" maxlength="18" autocomplete="off" placeholder="their name"></label><label for="from">From<input id="from" maxlength="18" autocomplete="off" placeholder="your name"></label></div>
   <label for="note">Your note, tucked in the snow for them to find<textarea id="note" maxlength="240" placeholder="Write them a little note"></textarea></label></section>
-  <section><h2>The card</h2><div class="row" id="papers"></div><div class="row" id="greets"></div><h2>The ribbon</h2><div class="row" id="ribbons"></div></section>
-  <section><h2>Who’s in the snow</h2><div class="row" id="friends"></div><h2>The sky</h2><div class="row" id="skies"></div></section>
+  <section><h2>The card</h2><div class="row" id="covers"></div><h2>The colour</h2><div class="row" id="papers"></div><div class="only"><h2>The message</h2><div class="row" id="greets"></div><h2>The bow</h2><div class="row" id="ribbons"></div></div></section>
+  <section><h2>Who’s in the snow</h2><div class="row" id="friends"></div></section>
   <section><h2>The music</h2><div class="row" id="tunes"></div><label for="song" class="big">Or paste a YouTube or Spotify link<input id="song" inputmode="url" autocomplete="off" placeholder="https://"></label><p class="mute big" id="songMsg" role="status" hidden></p><div class="disc" id="discM"></div></section>
   <section hidden><!-- Saved for later: remove "hidden" here and set LATER to false in the script --><h2>When it opens</h2><div class="row" id="when"></div><label for="day" id="dayL" hidden>Day<input type="date" id="day"></label></section>
   <div id="send"><button class="main" id="copy" aria-disabled="true">Add a name to send it</button></div>
@@ -89,7 +90,7 @@ textarea{min-height:116px;resize:vertical;font:400 25px/1.2 "Nanum Pen Script",c
 </main>
 <style>
 /* Type and spacing: 22 title, 15 button, 14 text, 16 for anything typed. 24 between groups, 10 under a heading */
-#note::placeholder{color:#767a83;opacity:1}#panel h1{font-size:22px;color:var(--ink)}#panel header p,#panel h2,#panel label,#panel .pl{font-size:14px}#panel h2{color:var(--ink)}#panel label{color:var(--mute)}
+#note::placeholder{color:#767a83;opacity:1}#cap #back{order:9;flex:0 0 auto;margin:10px 20% 0;min-height:50px;padding:0 26px;border-radius:14px;background:#fffef8;color:#1d1f24;text-decoration:none;font:400 16px/1.2 'Gowun Dodum',sans-serif;box-shadow:0 6px 22px #0005;animation:up .5s cubic-bezier(.2,.9,.3,1)}#covers button:first-child{order:1}#covers{flex-wrap:nowrap}.cv{padding:0;border:0;background:none;display:grid;gap:7px;justify-items:center;flex:1 1 0;max-width:108px;font-size:14px;color:var(--mute)}.cv img{width:100%;height:auto;aspect-ratio:3/4.2;display:block;border-radius:7px;box-shadow:0 1px 4px #0004}.cv[aria-pressed=true]{color:var(--ink)}.cv[aria-pressed=true] img{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ink)}.only{display:grid;gap:12px}.only[hidden]{display:none}#panel section .only h2:first-child{margin-top:12px}#panel h1{font-size:22px;color:var(--ink)}#panel header p,#panel h2,#panel label,#panel .pl{font-size:14px}#panel h2{color:var(--ink)}#panel label{color:var(--mute)}
 #panel input{font-size:16px;color:var(--ink)}#panel textarea{color:var(--ink)}#panel #copy{font-size:15px}
 #panel header{border-bottom:0;padding-bottom:2px}#panel section h2:not(:first-child){margin-top:12px}
 #copy{transition:background .25s,color .25s}#copy[aria-disabled=true]{background:#e4e3df;color:#5f6068}
@@ -116,12 +117,12 @@ textarea{min-height:116px;resize:vertical;font:400 25px/1.2 "Nanum Pen Script",c
 window.LITE=matchMedia('(pointer:coarse)').matches||innerWidth<=860;window.ART=LITE?'m-':''; /* phones get the smaller pictures, named m-… */
 {const hash=location.hash.match(/^#g=([\w-]+)$/),code=!hash&&location.search.match(/^\?([A-Za-z0-9]{8})(?=[&=]|$)/)?.[1];
 if(hash||code){document.body.classList.remove('make');document.body.classList.add('open')}
-const dress=o=>{const p=[0,1,2,3].includes(o?.p)?o.p:0,g=[0,1,2].includes(o?.g)?o.g:0,i=document.querySelector('#wait i');if(i)i.style.background=['#e9ddc7','#a3192a','#24335a','#e6b3b6'][p];
+const dress=o=>{const p=[0,1,2,3].includes(o?.p)?o.p:0,c=[1,2].includes(o?.c)?o.c:o?0:1,g=c?`n${c}`:[0,1,2].includes(o?.g)?o.g:0,i=document.querySelector('#wait i');if(i)i.style.background=[['#e9ddc7','#a3192a','#24335a','#e6b3b6'],['#141a4a','#3d1245','#0a3a33','#4d1220'],['#14676c','#1f42a0','#961826','#f4c3c6']][c][p];
 for(const n of[`cover-${p}-${g}`,`foil-${g}`,`norm-${g}`]){const l=document.createElement('link');l.rel='preload';l.as='image';l.href=ART+n+'.webp';document.head.append(l)}return o};
 /* a short link carries only a code: fetch its card, trying again if the signal drops */
 const fetchCard=async(n=0)=>{try{const r=await fetch('api/card?c='+code);if(r.status===404)return null;if(!r.ok)throw 0;return await r.json()}catch{if(n>3)throw Error('offline');await new Promise(q=>setTimeout(q,900*(n+1)));return fetchCard(n+1)}};
 if(code){window.CARD=fetchCard().then(o=>o&&dress(o));window.CARD.catch(()=>{})}
-else{let o={};try{o=JSON.parse(hash?new TextDecoder().decode(Uint8Array.from(atob(hash[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))):localStorage.getItem('popup-card')||'{}')}catch{}dress(o)}}
+else{let o={};try{o=JSON.parse(hash?new TextDecoder().decode(Uint8Array.from(atob(hash[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))):localStorage.getItem('popup-card-2027')||'null')}catch{}dress(o)}}
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -134,31 +135,35 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*
 /* ---------- What can be chosen ---------- */
 const PAPERS=[['Ivory','#f3ead8','#e2a540',0],['Cherry','#a3192a','#ffd083',2],['Midnight','#1f2e52','#ffd694',0],['Blush','#efbcc0','#dc9440',1]]; /* name, paper, foil, the ribbon that suits it */
 const RIBBONS=[['Cherry','#b3182a'],['Burgundy','#7a1428'],['Cream','#efdfc4'],['Champagne','#c99c58'],['Forest','#1d5a40'],['Blush','#e393a0'],['Navy','#24386b']];
+/* each cover has its own four colours: [name, paper, foil]. 0 wreath, 1 fireworks, 2 lanterns */
+const COLOURS=[PAPERS,[['Midnight','#141a4a','#ffd083'],['Plum','#3d1245','#ffd083'],['Emerald','#0a3a33','#ffd083'],['Wine red','#4d1220','#ffd083']],[['Teal','#14676c','#ffd083'],['Royal blue','#1f42a0','#ffd083'],['Deep red','#961826','#ffd083'],['Blush','#f4c3c6','#d58a34']]];
 const ribbon=()=>S.r<0?PAPERS[S.p][3]:S.r; /* until one is picked, it follows the card */
 const GREETS=[['Merry','Christmas'],['Happy','Holidays'],['Happy','New Year']];
 const FRIENDS=['Reindeer','Snowman','Cat'];
-const SKIES=[['Midnight','#101c42','#2f4f8f','#8fb0d8'],['Rose dusk','#3a2350','#a8527a','#f2b49b'],['Northern lights','#0c2436','#1c5a60','#7fd0ae']];
+const COVERS=['Wreath','Fireworks','Lanterns'],INSIDE=[0,3,4],TUNE=[6,3,4]; /* the inside and the tune that belong to each cover */
 /* Traditional carols, all out of copyright: [midi note, beats] and one bass root per bar */
 const TUNES=[
 ['Jingle Bells',.29,4,'76 1 76 1 76 2 76 1 76 1 76 2 76 1 79 1 72 1.5 74 .5 76 4 77 1 77 1 77 1.5 77 .5 77 1 76 1 76 1 76 .5 76 .5 76 1 74 1 74 1 76 1 74 2 79 2 76 1 76 1 76 2 76 1 76 1 76 2 76 1 79 1 72 1.5 74 .5 76 4 77 1 77 1 77 1.5 77 .5 77 1 76 1 76 1 76 .5 76 .5 79 1 79 1 77 1 74 1 72 4','CCCCFCGGCCCCFCGC'],
 ['Silent Night',.52,3,'79 1.5 81 .5 79 1 76 3 79 1.5 81 .5 79 1 76 3 86 2 86 1 83 3 84 2 84 1 79 3 81 2 81 1 84 1.5 83 .5 81 1 79 1.5 81 .5 79 1 76 3 81 2 81 1 84 1.5 83 .5 81 1 79 1.5 81 .5 79 1 76 3 86 2 86 1 89 1.5 86 .5 83 1 84 3 88 3 84 1.5 79 .5 76 1 79 1.5 77 .5 74 1 72 3','CCCCGGCCFFCCFFCCGGCCCGC'],
-['Deck the Halls',.34,4,'79 1.5 77 .5 76 1 74 1 72 1 74 1 76 1 72 1 74 .5 76 .5 77 .5 74 .5 76 1.5 74 .5 72 1 71 1 72 2 79 1.5 77 .5 76 1 74 1 72 1 74 1 76 1 72 1 74 .5 76 .5 77 .5 74 .5 76 1.5 74 .5 72 1 71 1 72 2 74 1.5 76 .5 77 1 74 1 76 1.5 77 .5 79 1 74 1 76 .5 78 .5 79 1 81 .5 83 .5 84 1 83 1 81 1 79 2 79 1.5 77 .5 76 1 74 1 72 1 74 1 76 1 72 1 81 .5 81 .5 81 .5 81 .5 79 1.5 77 .5 76 1 74 1 72 2','CCGCCCGCGCCGCCFC']];
+['Deck the Halls',.34,4,'79 1.5 77 .5 76 1 74 1 72 1 74 1 76 1 72 1 74 .5 76 .5 77 .5 74 .5 76 1.5 74 .5 72 1 71 1 72 2 79 1.5 77 .5 76 1 74 1 72 1 74 1 76 1 72 1 74 .5 76 .5 77 .5 74 .5 76 1.5 74 .5 72 1 71 1 72 2 74 1.5 76 .5 77 1 74 1 76 1.5 77 .5 79 1 74 1 76 .5 78 .5 79 1 81 .5 83 .5 84 1 83 1 81 1 79 2 79 1.5 77 .5 76 1 74 1 72 1 74 1 76 1 72 1 81 .5 81 .5 81 .5 81 .5 79 1.5 77 .5 76 1 74 1 72 2','CCGCCCGCGCCGCCFC'],
+/* New Year: recorded piano, repeated while the card is open. The three above still play on cards sent at Christmas */
+['Auld Lang Syne','auld-lang-syne'],['The Blue Danube','blue-danube'],['Ode to Joy','ode-to-joy'],['Deck the Halls','deck-the-halls']];
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,today=iso(new Date()),yr=new Date().getFullYear();
 const DAYS=[['Right away',''],['Christmas Day',(today>yr+'-12-25'?yr+1:yr)+'-12-25'],['New Year’s Day',(today===yr+'-01-01'?yr:yr+1)+'-01-01'],['Pick a day',null]];
 const nice=d=>new Date(d+'T00:00').toLocaleDateString(undefined,{day:'numeric',month:'long'});
-const fresh=()=>({p:0,r:-1,g:0,w:0,s:0,m:0,u:'',t:'',f:'',n:'Merry Christmas! I hope today is warm, slow and full of cake. Thinking of you.',d:''});
+const fresh=()=>({p:0,r:-1,g:2,c:1,w:2,s:3,m:3,u:'',t:'',f:'',n:'Happy New Year! I hope this one is kind to you, with slow mornings, good news and plenty of cake.',d:''});
 const int=(v,n)=>Number.isInteger(v)&&v>=0&&v<n?v:0,str=(v,n)=>String(v??'').slice(0,n);
-const clean=o=>({p:int(o?.p,4),r:Number.isInteger(o?.r)&&o.r>=0&&o.r<7?o.r:-1,g:int(o?.g,3),w:int(o?.w,3),s:int(o?.s,3),m:int(o?.m,3),u:/^(y:[\w-]{11}:\d{1,5}|s:(track|album|playlist):\w{22})$/.test(o?.u)?o.u:'',t:str(o?.t,18),f:str(o?.f,18),n:str(o?.n,240),d:/^\d{4}-\d\d-\d\d$/.test(o?.d)?o.d:''});
+const clean=o=>({p:int(o?.p,4),r:Number.isInteger(o?.r)&&o.r>=0&&o.r<7?o.r:-1,g:int(o?.g,3),w:int(o?.w,3),c:int(o?.c,3),s:INSIDE[int(o?.c,3)]||int(o?.s,3),m:int(o?.m,7),u:/^(y:[\w-]{11}:\d{1,5}|s:(track|album|playlist):\w{22})$/.test(o?.u)?o.u:'',t:str(o?.t,18),f:str(o?.f,18),n:str(o?.n,240),d:/^\d{4}-\d\d-\d\d$/.test(o?.d)?o.d:''});
 const pack=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unpack=s=>clean(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))));
 let S=fresh();const LATER=true; /* the opening-day choice is parked: new cards always open right away */
 
 /* ---------- Pictures: painted ahead of time, a smaller set for phones ---------- */
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.round(w);c.height=Math.round(h);return c};
-const pics=new Map(),pic=n=>{if(!pics.has(n)){const i=new Image();i.src=(/^(fibre|t[pfs]-)/.test(n)?'':ART)+n+'.webp';const get=()=>i.decode().then(()=>i);pics.set(n,get().catch(()=>{i.src=n+'.webp';return get()}).catch(()=>new Promise(r=>setTimeout(r,900)).then(()=>{i.src=n+'.webp?r';return get()})).catch(e=>{pics.delete(n);throw e}))}return pics.get(n)};
+const pics=new Map(),pic=n=>{if(!pics.has(n)){const i=new Image();i.src=(/^(fibre|t[pfsc]-)/.test(n)?'':ART)+n+'.webp';const get=()=>i.decode().then(()=>i);pics.set(n,get().catch(()=>{i.src=n+'.webp';return get()}).catch(()=>new Promise(r=>setTimeout(r,900)).then(()=>{i.src=n+'.webp?r';return get()})).catch(e=>{pics.delete(n);throw e}))}return pics.get(n)};
 const wrap=(x,s,w)=>s.split('\n').flatMap(p=>{const o=[];let l='';for(let t of p.split(' ')){while(x.measureText(t).width>w&&t.length>1){let k=t.length;while(k>1&&x.measureText(t.slice(0,k)).width>w)k--;if(l){o.push(l);l=''}o.push(t.slice(0,k));t=t.slice(k)}const q=l?l+' '+t:t;if(x.measureText(q).width>w){o.push(l);l=t}else l=q}o.push(l);return o});
 const drawNote=c=>{const w=c.width,h=c.height,x=c.getContext('2d');x.fillStyle='#fbf5e6';x.fillRect(0,0,w,h);for(const y of[.335,.668]){const g=x.createLinearGradient(0,h*y-22,0,h*y+22);g.addColorStop(0,'#0000');g.addColorStop(.48,'#5a452e26');g.addColorStop(.52,'#ffffffa0');g.addColorStop(1,'#fff0');x.fillStyle=g;x.fillRect(0,h*y-22,w,44)}
- x.fillStyle='#27324a';let s=78,ls;do{x.font=`${s}px "Nanum Pen Script",cursive`;ls=wrap(x,S.n.trim()||'Merry Christmas!',w-150);s-=4}while(ls.length*s>h-370&&s>34);s+=4;x.fillText(S.t.trim()?`Dear ${S.t.trim()},`:'Hello you,',75,120);ls.forEach((l,i)=>x.fillText(l,75,120+s*1.35+i*s));x.textAlign='right';x.fillText(S.f.trim()?`love, ${S.f.trim()}`:'with love',w-75,h-70);x.textAlign='left'};
+ x.fillStyle='#27324a';let s=78,ls;do{x.font=`${s}px "Nanum Pen Script",cursive`;ls=wrap(x,S.n.trim()||(S.c?GREETS[2]:GREETS[S.g]).join(' ')+'!',w-150);s-=4}while(ls.length*s>h-370&&s>34);s+=4;x.fillText(S.t.trim()?`Dear ${S.t.trim()},`:'Hello you,',75,120);ls.forEach((l,i)=>x.fillText(l,75,120+s*1.35+i*s));x.textAlign='right';x.fillText(S.f.trim()?`love, ${S.f.trim()}`:'with love',w-75,h-70);x.textAlign='left'};
 
 /* ---------- The card in 3D ---------- */
 let card,coverMesh,R3,scene,cam,cover,pops=[],note,key,hemi,lamp,snow=[],mats={},tx_={},ready=false,stale=1,ratio=Math.min(devicePixelRatio||1,LITE?1.75:2);
@@ -170,7 +175,7 @@ const put=async(t,n)=>{t.want=n;const i=await pic(n);if(t.want===n&&t.image!==i)
 const cs={};
 /* A strip of ribbon: f(t,s) gives a point, t along the length and s from -1 to 1 across it */
 const strip=(f,nt=LITE?60:90,ns=LITE?14:22)=>{const P=[],uv=[],ix=[];for(let i=0;i<=nt;i++)for(let j=0;j<=ns;j++){const p=f(i/nt,j/ns*2-1);P.push(p.x,p.y,p.z);uv.push(j/ns,i/nt*3)}for(let i=0;i<nt;i++)for(let j=0;j<ns;j++){const a=i*(ns+1)+j,b=a+ns+1;ix.push(a,b,a+1,b,b+1,a+1)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();return new T.Mesh(g,mats.ribbon)};
-const bow=()=>{const g=new T.Group(),X=(a,b,c)=>new T.Vector3(a,b,c),hw=.15;
+let bowG;const bow=()=>{const g=new T.Group(),X=(a,b,c)=>new T.Vector3(a,b,c),hw=.15;
  const loop=(side,len,fat,turn,tilt)=>{const A=X(.1*side,Math.cos(tilt),Math.sin(tilt)).normalize(),Bv=X(0,-Math.sin(tilt),Math.cos(tilt));const c=new T.CatmullRomCurve3([[0,.02],[.2,.6],[.48,1],[.78,.86],[.98,.3],[.97,-.28],[.76,-.52],[.45,-.42],[.18,-.16],[0,-.04]].map(([u,v])=>X(u*len*side,0,0).addScaledVector(Bv,v*fat)),false,'centripetal');
   const m=strip((t,s)=>{const p=c.getPoint(t),d=c.getTangent(t),n=X().crossVectors(d,A).normalize(),k=Math.min(t,1-t)*2,open=ease(clamp(k*1.9,0,1)),w=hw*mix(.42,1,open),pl=(1-open)*.026+.005*(1-k);return p.addScaledVector(A,s*w).addScaledVector(n,Math.cos(s*8.2+side)*pl+.012*s*s*open+Math.sin(t*9+s*2)*.006*open)});m.rotation.z=turn*side;m.position.z=.17;return m};
  const tail=(side,pts,tw,ph)=>{const c=new T.CatmullRomCurve3(pts.map(q=>X(q[0]*side,q[1],q[2])),false,'centripetal');return strip((t0,s)=>{const t=t0*(1-.12*(1-Math.abs(s))),p=c.getPoint(t),d=c.getTangent(t),n0=X(0,0,1),a=X().crossVectors(n0,d).normalize(),n=X().crossVectors(d,a).normalize(),r=tw*Math.sin(t*5.6+ph),wd=a.clone().multiplyScalar(Math.cos(r)).addScaledVector(n,Math.sin(r)),o=ease(clamp(t*3.4,0,1)),w=hw*mix(.4,.96,o);p.addScaledVector(wd,s*w).addScaledVector(n,Math.cos(s*8+ph)*.024*(1-o)+.01*s*s*o);p.z=Math.max(p.z,.012);return p})};
@@ -195,7 +200,7 @@ const build=()=>{
  mats.cover=new T.MeshStandardMaterial({map:tx_.cover=slot(),bumpMap:fb,bumpScale:.012,roughness:1});mats.foil=new T.MeshStandardMaterial({map:tx_.foil=slot(),normalMap:tx_.norm=slot(1),normalScale:new T.Vector2(1,1),metalness:1,roughness:.2,envMap:env,envMapIntensity:1.25,transparent:true});
  {const t=tx_.cloth=slot();t.wrapT=T.RepeatWrapping;mats.ribbon=new T.MeshStandardMaterial({map:t,metalness:.24,roughness:.46,envMap:env,envMapIntensity:.62,side:T.DoubleSide})}
  mats.sky=new T.MeshStandardMaterial({map:tx_.sky=slot(),emissive:'#fff',emissiveMap:tx_.skyE=slot(),emissiveIntensity:0,bumpMap:fb,bumpScale:.012,roughness:1});
- cover=new T.Group();const cm=new T.Mesh(new T.BoxGeometry(W,.035,D),[edge,edge,mats.cover,mats.sky,edge,edge]);cm.position.z=D/2;cm.castShadow=cm.receiveShadow=true;cover.add(cm);const fm=new T.Mesh(new T.PlaneGeometry(W,D),mats.foil);fm.rotation.x=-Math.PI/2;fm.position.set(0,.0195,D/2);cover.add(fm);cover.position.set(0,.09,HINGE);card.add(cover);coverMesh=cm;cover.add(bow());
+ cover=new T.Group();const cm=new T.Mesh(new T.BoxGeometry(W,.035,D),[edge,edge,mats.cover,mats.sky,edge,edge]);cm.position.z=D/2;cm.castShadow=cm.receiveShadow=true;cover.add(cm);const fm=new T.Mesh(new T.PlaneGeometry(W,D),mats.foil);fm.rotation.x=-Math.PI/2;fm.position.set(0,.0195,D/2);cover.add(fm);cover.position.set(0,.09,HINGE);card.add(cover);coverMesh=cm;cover.add(bowG=bow());
  const PW=2.92;[['hills',-1.72,2.05],['town',-1.22,1.72,1],['trees',-.62,2.62,1],['friend',.08,1.42],['front',.82,.66]].forEach(([n,z,h,glows],i)=>{const g=new T.Group(),geo=new T.PlaneGeometry(PW,h);geo.translate(0,h/2,0);const m=tx_[n]=slot(),side=T.DoubleSide,cutout={alphaTest:.35,alphaToCoverage:true,roughness:1,side};
   const front=new T.MeshStandardMaterial({map:m,bumpMap:fb,bumpScale:.012,...cutout});if(glows){front.emissive.set('#fff');front.emissiveMap=tx_[n+'E']=slot();front.emissiveIntensity=0}
   /* the pale cut edge: the same outline in plain paper, a hair behind */
@@ -206,11 +211,34 @@ const build=()=>{
  const fc=cv(64,64),fx=fc.getContext('2d'),fg=fx.createRadialGradient(32,32,2,32,32,31);fg.addColorStop(0,'#fff');fg.addColorStop(.45,'#ffffffd8');fg.addColorStop(1,'#fff0');fx.fillStyle=fg;fx.fillRect(0,0,64,64);const ft=new T.CanvasTexture(fc);
  (LITE?[[120,.055],[70,.09],[22,.14]]:[[190,.05],[110,.085],[36,.14]]).forEach(([n,size],k)=>{const p=new Float32Array(n*3),v=[];for(let i=0;i<n;i++){p[i*3]=rr(-3.6,3.6);p[i*3+1]=rr(0,5);p[i*3+2]=k===2?rr(.6,2.4):rr(-2,1.8);v.push([rr(.3,.62)*(1+k*.2),rr(0,TAU),rr(.1,.35)])}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));const m=new T.PointsMaterial({map:ft,size,transparent:true,opacity:0,depthWrite:false,color:'#fff'}),o=new T.Points(g,m);o.frustumCulled=false;scene.add(o);snow.push({o,p,v,g,m})});
 };
-const redo={ribbon(){mats.ribbon.color.set(RIBBONS[ribbon()][1]).convertSRGBToLinear().multiplyScalar(1.12)},cover(){redo.ribbon();mats.foil.color.set(PAPERS[S.p][2]).convertSRGBToLinear();return Promise.all([put(tx_.cover,`cover-${S.p}-${S.g}`),put(tx_.foil,`foil-${S.g}`),put(tx_.norm,`norm-${S.g}`)])},sky(){return Promise.all([put(tx_.sky,`sky-${S.s}`),put(tx_.skyE,`skyE-${S.s}`)])},friend(){return put(tx_.friend,`friend-${S.w}`)},note(){drawNote(cs.note);mats.note.map.needsUpdate=true}};
+/* New Year scenes bring their own village, trees and sometimes hills */
+const art=n=>/^sky/.test(n)||(S.s>2&&(n!=='hills'||S.s>2))?`${n}-${S.s}`:n;
+/* ---------- Fireworks and lanterns that move, on the sky of the lantern card ---------- */
+let party=null;const PB=6;
+const partyMake=()=>{const g=new T.Group();
+ const fwT=[0,1,2,3].map(()=>slot()),flT=[0,1,2].map(()=>slot()),dot=cv(64,64),dx=dot.getContext('2d'),dg=dx.createRadialGradient(32,32,1,32,32,31);dg.addColorStop(0,'#fffdf0');dg.addColorStop(.35,'#ffe39a');dg.addColorStop(1,'#ffc64a00');dx.fillStyle=dg;dx.fillRect(0,0,64,64);const dT=new T.CanvasTexture(dot);dT.encoding=T.sRGBEncoding;
+ const pl=(t,w)=>{const m=new T.MeshBasicMaterial({map:t,transparent:true,opacity:0,depthWrite:false}),q=new T.Mesh(new T.PlaneGeometry(w,w),m);q.rotation.x=Math.PI/2;q.visible=false;g.add(q);return{q,m}},fw=Array.from({length:PB},(_,k)=>({a:pl(fwT[k%4],1),b:pl(fwT[k%4],1),s:[0,1,2,3,4].map(i=>pl(dT,.085-i*.013))}));fw.forEach(F=>{F.a.m.toneMapped=F.b.m.toneMapped=false;F.b.m.blending=T.AdditiveBlending;F.b.m.color.setScalar(.3)});
+ const fly=[];for(let i=0;i<9;i++){const w=[.5,.34,.42,.27,.38,.3,.46,.24,.33][i],m=new T.MeshBasicMaterial({map:flT[i%3],transparent:true,opacity:0,depthWrite:false}),q=new T.Mesh(new T.PlaneGeometry(w,w*4/3),m);q.rotation.x=Math.PI/2;g.add(q);fly.push({q,m,x:[-.62,.5,-.15,1.02,.12,-1.08,.78,-.36,.3][i],at:i/9,v:.052+(i%4)*.006,d:.06+w*.12})}
+ /* soft light around every lantern */
+ const hc=cv(128,128),hx=hc.getContext('2d'),hi=hx.createImageData(128,128);for(let i=0;i<16384;i++){const d=Math.hypot(i%128-63.5,(i/128|0)-63.5)/64,v=Math.max(0,Math.exp(-d*d*4.2)-.015)*255;hi.data[i*4]=hi.data[i*4+1]=hi.data[i*4+2]=255;hi.data[i*4+3]=v}hx.putImageData(hi,0,0);const hT=new T.CanvasTexture(hc),halo=[],hal=(p,c,w,x,y,z,a)=>{const m=new T.MeshBasicMaterial({map:hT,color:c,transparent:true,opacity:0,depthWrite:false}),q=new T.Mesh(new T.PlaneGeometry(w,w),m);q.position.set(x,y,z);q.visible=false;q.renderOrder=1;p.add(q);halo.push({q,m,a});return q};
+ const HC=['#ffb08a','#ffd27a','#ffbd78'];fly.forEach((f,i)=>{const w=f.q.geometry.parameters.width;f.q.renderOrder=2;hal(f.q,HC[i%3],w*1.85,0,w*.07,-.012,.48)});
+ const hung=()=>{hal(pops[2].g,'#ffb08a',0.9,-0.857,1.549,-.05,.46);hal(pops[2].g,'#ffd27a',.78,0.887,1.21,-.05,.46)};
+ g.visible=false;cover.add(g);party={g,halo,hung,fw,tex:fwT,ftex:flT,has:{},fly,b:[],next:.25,n:0,t:0}};
+const partyLoad=async k=>{if(!party)partyMake();if(party.has[k]!==undefined)return;party.has[k]=false;const n=k===3?party.tex.map((t,i)=>[t,'fw-'+i]):party.ftex.map((t,i)=>[t,'fly-'+i]);
+ for(;;)try{await Promise.all(n.map(([t,f])=>put(t,f)));break}catch{await new Promise(q=>setTimeout(q,2500))}n.forEach(([t])=>R3.initTexture(t));party.has[k]=true;wake=1};
+const SHOW=[[-.42,3.12,.86],[.72,2.74,.62],[.5,3.5,.56],[-.95,2.5,.46],[.98,3.18,.44],[-.02,2.52,.5]];
+const partyStep=dt=>{const P=party;if(!P)return;P.g.visible=!!P.has[S.s]&&lit>.02;if(P.hung&&pops[2]){P.hung();P.hung=0}P.halo.forEach((h,i)=>{h.q.visible=S.s===4&&P.g.visible;h.m.opacity=ease(lit)*h.a*(h.q.parent===pops[2].g?1:clamp(h.q.parent.material.opacity,0,1))*(calm?1:1+.09*Math.sin(P.t*3.1+i*2.3)+.05*Math.sin(P.t*7.3+i))});snow.forEach(q=>q.o.visible=S.s!==3);if(!P.g.visible){P.t=0;P.next=.25;P.n=0;P.b=[];return}if(!calm)P.t+=dt;
+ /* for people who prefer no movement, a still sky with three bursts */
+ if(calm&&S.s===3&&!P.b.length)P.b=[0,1,3].map((k,i)=>({x:SHOW[k][0],z:SHOW[k][1],R:SHOW[k][2],t:.8,f:i}));
+ if(S.s===3&&P.t>P.next&&!calm){const k=P.n++%6,[x,z,R]=SHOW[k];P.b[k]={x:x+rr(-.08,.08),z:z+rr(-.06,.06),R:R*rr(.92,1.08),t:-.55,f:[0,2,1,3,2,1,3,0,2,1,0,3][(P.n-1)%12]};P.next=P.t+(P.n<4?.4:P.n%6===0?1.05:.62)}
+ const L=ease(lit);P.b.forEach((b,k)=>{if(!b)return;if(!calm)b.t+=dt;const F=P.fw[k],t=b.t,on=t>=0&&t<2.5;F.s.forEach(({q,m},i)=>{const u=1+t/.55-i*.07;q.visible=t<0&&u>0;if(q.visible){q.position.set(b.x+Math.sin(u*8)*.012,-.05,mix(1.75,b.z,1-(1-u)**2));m.opacity=L*(1-i/5)}});
+  for(const[p,n,sp,dl]of[[F.a,1,4.6,0],[F.b,.6,3.2,.1]]){const v=Math.max(0,t-dl);p.q.visible=on&&v>0;if(!p.q.visible)continue;if(p.m.map!==P.tex[b.f]){p.m.map=P.tex[b.f];p.m.needsUpdate=true}const s_=b.R*2.2*n*(.06+.94*(1-Math.exp(-sp*v))+v*.035);p.q.scale.setScalar(s_);p.q.rotation.z=(n<1?.35:0)+b.f*.6;p.q.position.set(b.x,-.045-(n<1?.012:0),b.z-.05*v*v);p.m.opacity=L*Math.min(1,v*14)*(1-ease(clamp((v-1.25)/1.2,0,1)))}});
+ P.fly.forEach((f,i)=>{const u=(f.at+P.t*f.v)%1,z=mix(1.25,4.05,u);f.q.position.set(f.x+Math.sin(P.t*.5+i*1.7)*.05,-f.d,z);f.q.rotation.z=Math.sin(P.t*.7+i)*.05;f.q.visible=S.s===4;f.m.opacity=L*clamp((4-z)/.35,0,1)*.98})};
+const redo={ribbon(){mats.ribbon.color.set(RIBBONS[ribbon()][1]).convertSRGBToLinear().multiplyScalar(1.12)},async cover(){const at=S.p+'-'+(S.c?`n${S.c}`:S.g),k=S.c?`n${S.c}`:S.g,tone=COLOURS[S.c][S.p][2],all=[['cover',`cover-${S.p}-${k}`],['foil',`foil-${k}`],['norm',`norm-${k}`]];redo.ribbon();await Promise.all(all.map(a=>pic(a[1])));if(at!==S.p+'-'+(S.c?`n${S.c}`:S.g))return;mats.foil.color.set(tone).convertSRGBToLinear();bowG.visible=!S.c;await Promise.all(all.map(([t,n])=>put(tx_[t],n)))},async sky(){if(S.s>2)partyLoad(S.s);const at=S.s,all=['sky','skyE','hills','town','townE','trees','treesE'];await Promise.all(all.map(n=>pic(art(n))));if(at===S.s)await Promise.all(all.map(n=>put(tx_[n],art(n))))},friend(){return put(tx_.friend,`friend-${S.w}${S.s===3?'h':''}`)},note(){drawNote(cs.note);mats.note.map.needsUpdate=true}};
 /* The village loads behind the closed cover, one piece per frame so tilting stays smooth */
-let inside=false,wantOpen=false;const furnish=async()=>{for(;;)try{await Promise.all([redo.sky(),redo.friend(),...['base','hills','town','townE','trees','treesE','front'].map(n=>put(tx_[n],n))]);break}catch{await new Promise(q=>setTimeout(q,2500))}
+let inside=false,wantOpen=false;const furnish=async()=>{for(;;)try{await Promise.all([redo.sky(),redo.friend(),...['base','front'].map(n=>put(tx_[n],n))]);break}catch{await new Promise(q=>setTimeout(q,2500))}
  if(tx_.fibre)put(tx_.fibre,'fibre').catch(()=>{});const beat=()=>new Promise(q=>requestAnimationFrame(q));for(const n of['base','sky','skyE','hills','town','townE','trees','treesE','friend','front']){R3.initTexture(tx_[n]);await beat()}
- pops.forEach(p=>p.g.visible=true);R3.compile(scene,cam);pops.forEach(p=>p.g.visible=th>.03);inside=true;stale=wake=1;if(wantOpen){wantOpen=false;setOpen(true)}else say()};
+ pops.forEach(p=>p.g.visible=true);R3.compile(scene,cam);pops.forEach(p=>p.g.visible=th>.03);inside=true;stale=wake=1;if(TUNES[S.m][1].at&&TUNES[S.m].length===2)reel(TUNES[S.m][1]).catch(()=>{});if(wantOpen){wantOpen=false;setOpen(true)}else say()};
 const todo=new Set();const touch=(...k)=>{k.forEach(q=>todo.add(q));wake=1};
 
 /* ---------- Motion: the pop-ups are tied to the cover, as in a real card ---------- */
@@ -237,10 +265,10 @@ const frame=now=>{requestAnimationFrame(frame);const gap=now-last,dt=Math.min(.0
  if(pad!==padTo){pad+=(padTo-pad)*Math.min(1,dt*9);if(Math.abs(padTo-pad)<.5)pad=padTo;wake=1}
  time+=dt;{const cl=target<1,h=held&&held.mode==='tilt'?held:null;let gx=h?h.rx:cl?ty*.1:0,gz=h?h.rz:cl?tx*.13:0;if(intro>0&&!held&&cl){intro=Math.max(0,intro-dt);const u=1-intro/2.6;gz+=Math.sin(u*TAU)*.34*Math.sin(u*Math.PI);gx+=Math.sin(u*Math.PI)*.12}const k=h?150:46,c=h?21:8.5;for(let i=0;i<4;i++){vx+=((gx-rx)*k-vx*c)*dt/4;rx+=vx*dt/4;vz+=((gz-rz)*k-vz*c)*dt/4;rz+=vz*dt/4}if(Math.abs(vx)+Math.abs(vz)>.002)wake=1}
  const lift=held&&held.mode==='lift',goal=lift?held.th:target<1&&peekUp&&!locked()?.1:target,K=lift?170:22,C=lift?24:6.4;for(let i=0;i<4;i++){v+=((goal-th)*K-v*C)*dt/4;th+=v*dt/4;if(th<0){th=0;v=Math.abs(v)>.6?-v*.22:0}if(th>MAX+.12){th=MAX+.12;v*=-.2}}
- lit=clamp(lit+(th>1.25?dt/1.7:-dt/.5),0,1);rd=clamp(rd+(reading&&th>1.3?dt/.75:-dt/.55),0,1);ox+=(tx-ox)*Math.min(1,dt*4);oy+=(ty-oy)*Math.min(1,dt*4);
+ lit=clamp(lit+(th>1.25?dt/1.7:-dt/.5),0,1);partyStep(dt);rd=clamp(rd+(reading&&th>1.3?dt/.75:-dt/.55),0,1);ox+=(tx-ox)*Math.min(1,dt*4);oy+=(ty-oy)*Math.min(1,dt*4);
  rustle(Math.abs(v));if(!opened&&th>1.1)arrive();if(opened&&th<.5)leave();
  const busy=wake||Math.abs(v)>.002||Math.abs(goal-th)>.002||lit>0&&lit<1||rd>0&&rd<1||Math.abs(tx-ox)+Math.abs(ty-oy)>.004;sdt+=dt;if(!busy&&!(lit>0&&!calm)){sdt=0;return}
- /* only snow is moving: half the frames are plenty, and the phone stays cool */
+ /* only snow, lanterns or fireworks are moving: half the frames are plenty, and the phone stays cool */
  if(!busy&&LITE&&(odd^=1))return;if(busy)pace(gap);wake=0;const fall=sdt;sdt=0;
  snow.forEach(({p,v:q,g,m},k)=>{m.opacity=ease(clamp(lit*1.6-.5,0,1))*(k===2?.75:.95);if(!m.opacity||calm)return;for(let i=0;i<q.length;i++){p[i*3+1]-=q[i][0]*fall;p[i*3]+=Math.sin(time*.8+q[i][1])*q[i][2]*fall;if(p[i*3+1]<0)p[i*3+1]=5}g.attributes.position.needsUpdate=true});
  pose();draw()};
@@ -255,8 +283,11 @@ const unlock=()=>{if(A){if(A.state!=='running')A.resume?.().catch(()=>{});return
  const nb=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(Math.random()<.1?1:.25);const s=A.createBufferSource(),f=A.createBiquadFilter();s.buffer=nb;s.loop=true;f.type='bandpass';f.frequency.value=2600;f.Q.value=.6;rust=A.createGain();rust.gain.value=0;s.connect(f).connect(rust).connect(out);s.start();A.resume?.().catch(()=>{})}catch{A=null}};
 const rustle=s=>{if(rust)rust.gain.setTargetAtTime(th>.01?clamp(s*.05,0,.12):0,A.currentTime,.04)};
 const pluck=(bus,m,w,g)=>{const f=440*2**((m-69)/12);[[1,g,1.7],[3.01,g*.22,.7],[6.27,g*.1,.18]].forEach(([k,a,d])=>{const o=A.createOscillator(),q=A.createGain();o.frequency.value=f*k;q.gain.setValueAtTime(0,w);q.gain.linearRampToValueAtTime(a,w+.004);q.gain.exponentialRampToValueAtTime(.0002,w+d);o.connect(q).connect(bus);o.start(w);o.stop(w+d+.05)})};
-const stop=()=>{if(!music)return;clearTimeout(music.t);music.bus.gain.setTargetAtTime(0,A.currentTime,.25);const b=music.bus;setTimeout(()=>b.disconnect(),2500);music=null};
-const play=(wait=.5)=>{if(!A)return;stop();const bus=A.createGain();bus.connect(out);bus.connect(rev);const me=music={bus};const[,beat,bar,mel,bass]=TUNES[S.m],n=mel.split(' ').map(Number),root={C:48,F:53,G:55};
+const stop=()=>{if(!music)return;clearTimeout(music.t);music.bus.gain.setTargetAtTime(0,A.currentTime,.25);const b=music.bus;const s=music.s;setTimeout(()=>{try{s?.stop()}catch{}b.disconnect()},2500);music=null};
+/* the recording is fetched early, so it is ready when the cover lifts */
+const tapes={},reel=n=>tapes[n]??=fetch(n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{delete tapes[n];throw e}),discs={},tape=n=>discs[n]??=reel(n).then(b=>new Promise((y,x)=>A.decodeAudioData(b.slice(0),y,x))).catch(e=>{delete discs[n];throw e});
+const play=(wait=.5)=>{if(!A)return;stop();const bus=A.createGain();bus.connect(out);if(TUNES[S.m].length>2)bus.connect(rev);const me=music={bus};let q=TUNES[S.m];if(q.length===2){tape(q[1]).then(b=>{if(music!==me)return;const s=A.createBufferSource(),g=A.createGain();g.gain.value=1.5;s.buffer=b;s.loop=true;s.connect(g).connect(bus);s.start(A.currentTime+wait);me.s=s}).catch(()=>{if(music===me)box(me,TUNES[2],wait)});return}box(me,q,wait)};
+const box=(me,[,beat,bar,mel,bass],wait)=>{const bus=me.bus,n=mel.split(' ').map(Number),root={C:48,F:53,G:55};
  const round=t0=>{if(music!==me)return;let t=t0;for(let i=0;i<n.length;i+=2){pluck(bus,n[i],t,.13);t+=n[i+1]*beat}[...bass].forEach((c,i)=>{const w=t0+i*bar*beat;pluck(bus,root[c],w,.1);for(let b=1;b<bar;b++)pluck(bus,root[c]+(b%2?16:19),w+b*beat,.034)});me.t=setTimeout(()=>round(t+beat*bar/2),(t-A.currentTime-.6)*1000)};round(A.currentTime+wait)};
 /* A real song: only the id is kept, and it plays in YouTube's or Spotify's own player */
 const songFrom=t=>{try{const u=new URL(/^https?:/.test(t)?t:'https://'+t),h=u.hostname.replace(/^(www|m|music)\./,''),q=u.searchParams;let id;if(h==='youtu.be')id=u.pathname.slice(1,12);else if(h==='youtube.com')id=q.get('v')||u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]{11})/)?.[1];if(/^[\w-]{11}$/.test(id||'')){const m=(q.get('t')||q.get('start')||'').match(/^(?:(\d+)m)?(\d+)?s?$/);return`y:${id}:${m?Math.min(99999,(+m[1]||0)*60+(+m[2]||0)):0}`}
@@ -274,12 +305,12 @@ const music_on=w=>{clearTimeout(ask);nudge('');if(S.u&&songs()){stop();ytOn=fals
 $('tap').onclick=()=>{unlock();if(S.u&&songs())document.querySelector('.disc iframe:not(.s)')?.contentWindow.postMessage('{"event":"command","func":"playVideo","args":[]}','https://www.youtube.com');else music_on(.05)};
 addEventListener('message',e=>{if(e.origin!=='https://www.youtube.com')return;try{const d=JSON.parse(e.data);if((d.info?.playerState??d.info)===1&&/state|info/i.test(d.event)){ytOn=true;clearTimeout(ask);nudge('')}}catch{}});
 document.addEventListener('visibilitychange',()=>{if(!A)return;if(document.hidden)A.suspend?.();else if(music)A.resume?.().catch(()=>{})});
-const songNote=()=>{const m=$('songMsg'),k=S.u[0],bad=$('song').value.trim()&&!S.u;m.hidden=!k&&!bad;m.textContent=bad?'That isn’t a YouTube or Spotify song link. Copy it from the Share button.':(k==='y'?`YouTube song added. It starts as the card opens. On phones, ${TUNES[S.m][0]} plays instead.`:`Spotify song added. They press play, and may hear a preview if they’re not signed in. On phones, ${TUNES[S.m][0]} plays instead.`)+(hosted?'':' Songs play once this site has its own web address. Until then you’ll hear the music box.')};
+const songNote=()=>{const m=$('songMsg'),k=S.u[0],bad=$('song').value.trim()&&!S.u;m.hidden=!k&&!bad;m.textContent=bad?'That isn’t a YouTube or Spotify song link. Copy it from the Share button.':(k==='y'?`YouTube song added. It starts as the card opens. On phones, ${TUNES[S.m][0]} plays instead.`:`Spotify song added. They press play, and may hear a preview if they’re not signed in. On phones, ${TUNES[S.m][0]} plays instead.`)+(hosted?'':' Songs play once this site has its own web address. Until then you’ll hear the piano.')};
 $('snd').onclick=()=>{loud=!loud;unlock();if(out)out.gain.setTargetAtTime(loud?1:0,A.currentTime,.05);$('snd').setAttribute('aria-pressed',loud);document.querySelector('.disc iframe:not(.s)')?.contentWindow.postMessage(JSON.stringify({event:'command',func:loud?'unMute':'mute',args:[]}),'https://www.youtube.com');$('wav').setAttribute('d',loud?'M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11':'M16 9.5l5 5M21 9.5l-5 5')};
 
 /* ---------- Opening and closing ---------- */
 const making=()=>B.contains('make'),locked=()=>!making()&&!preview&&S.d&&S.d>iso(new Date());
-const say=()=>{const o=opened||target>1;$('hint').textContent=wantOpen?'Folding the village…':locked()?`No peeking! It opens on ${nice(S.d)}.`:reading?'':o?'A note is tucked in the snow':`${making()?'':S.f?`A card from ${S.f}. `:''}${phone.matches?'Tilt it, then lift the bottom edge':'Tilt it in the light, then lift the bottom edge'}`;if(!$('hint').textContent)$('hint').textContent='\u00a0';
+const say=()=>{$('back').textContent=S.f?`Make one for ${S.f}`:'Make one back';const o=opened||target>1;$('hint').textContent=wantOpen?'Folding the village…':locked()?`No peeking! It opens on ${nice(S.d)}.`:reading?'':o?'A note is tucked in the snow':`${making()?'':S.f?`A card from ${S.f}. `:''}${phone.matches?'Tilt it, then lift the bottom edge':'Tilt it in the light, then lift the bottom edge'}`;if(!$('hint').textContent)$('hint').textContent='\u00a0';
  $('go').hidden=locked();$('go').textContent=o?'close the card':'open it for me';$('read').hidden=!o;$('read').textContent=reading?'tuck it back':'read the note';$('back').hidden=!o||making()||preview;$('exit').hidden=!preview;room()};
 const arrive=()=>{opened=true;if(!making())count('/card-opened');if(!quiet){if(held)pend=true;else music_on()}say()},leave=()=>{opened=false;reading=false;music_off();say()};
 const setOpen=o=>{if(o&&locked()){v=2.2;wake=1;return}if(o&&!inside){wantOpen=true;say();return}if(!o)wantOpen=false;target=o?MAX:0;if(!o){reading=false;orb=0}say()};
@@ -301,23 +332,25 @@ const edit=()=>{preview=false;panel();fold(false);B.remove('open');B.add('make')
 const fold=f=>{B.toggle('full',f);$('fold').setAttribute('aria-expanded',!f);$('fold').setAttribute('aria-label',f?'Show the options':'Hide the options');room()};
 $('fold').onclick=()=>{document.activeElement?.blur?.();fold(!B.contains('full'))};phone.addEventListener('change',size);
 $('exit').onclick=edit;document.querySelector('#by a').addEventListener('click',()=>count('/visited-my-x'));
-$('back').onclick=()=>{count('/made-one-back');const{t,f}=S;S=fresh();S.t=f;S.f=t;$('note').placeholder=f?`Write something back to ${f}`:'Write something back';try{history.replaceState(null,'',location.pathname)}catch{}touch('cover','sky','friend','note');edit();save()};
+$('back').onclick=()=>{count('/made-one-back');const{t,f}=S;const wc=S.c,wf=S.w;S=fresh();if(wc===1)Object.assign(S,{c:2,s:4,m:4});S.w=wf===2?1:2;S.t=f;S.f=t;if(f)document.querySelector('#panel h1').textContent=`Your card for ${f}`;document.querySelector('#panel header p').textContent='It’s ready. Change anything you like, then send it.';$('note').placeholder=f?`Write something back to ${f}`:'Write something back';try{history.replaceState(null,'',location.pathname)}catch{}touch('cover','sky','friend','note');edit();save()};
 
 /* ---------- The panel ---------- */
 const cta=()=>{const w=S.t.trim(),b=$('copy');b.textContent=w?'Send this card':'Add a name to send it';b.setAttribute('aria-disabled',!w)};
-const save=()=>{count('/started-making');try{localStorage.setItem('popup-card',JSON.stringify(S))}catch{}cta()};
+const save=()=>{count('/started-making');try{localStorage.setItem('popup-card-2027',JSON.stringify(S))}catch{}cta()};
+/* the colour and character buttons show the card they belong to */
+const suit=()=>{const c=S.c;if($('papers').dataset.c===String(c))return;$('papers').dataset.c=c;[...$('papers').children].forEach((b,i)=>{b.firstChild.src=c?`tp-${c}-${i}.webp`:`tp-${i}.webp`;b.title=COLOURS[c][i][0];b.setAttribute('aria-label',b.title)});[...$('friends').children].forEach((b,i)=>b.firstChild.src=`tf-${i}${c===1?'h':''}.webp`)};
 const press=(id,n)=>[...$(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n));let custom=false;
-const sync=()=>{press('papers',S.p);press('ribbons',ribbon());press('greets',S.g);press('friends',S.w);press('skies',S.s);press('tunes',S.u&&!small.matches?-1:S.m);const w=custom?3:DAYS.findIndex(d=>d[1]===S.d);press('when',w<0?3:w);$('dayL').hidden=w>=0&&w<3};
+const sync=()=>{press('papers',S.p);press('ribbons',S.c?-1:ribbon());press('greets',S.g);press('covers',S.c);document.querySelector('.only').hidden=S.c>0;press('friends',S.w);press('tunes',S.u&&!small.matches?-1:S.m-3);suit();const w=custom?3:DAYS.findIndex(d=>d[1]===S.d);press('when',w<0?3:w);$('dayL').hidden=w>=0&&w<3};
 const fill=()=>{$('to').value=S.t;$('from').value=S.f;$('note').value=S.n;$('day').value=S.d;const[k,a,b]=S.u.split(':');$('song').value=k==='y'?`https://youtu.be/${a}${+b?'?t='+b:''}`:k==='s'?`https://open.spotify.com/${a}/${b}`:'';songNote();cta();custom=!!S.d&&!DAYS.some(d=>d[1]===S.d);sync()};
 const row=(id,names,cls,f,art)=>{names.forEach((n,i)=>{const b=document.createElement('button');b.className=cls;if(art){const c=typeof art==='string'?new Image():document.createElement('i');if(c.src!==undefined){c.src=`${art}-${i}.webp`;c.alt=''}else c.style.background=`linear-gradient(135deg,#ffffff1a,#ffffff4d 40%,#fff0 65%,#0000002e),${art[i]}`;b.append(c);b.setAttribute('aria-label',n);b.title=n}else b.textContent=n;b.onclick=()=>{unlock();f(i);sync();save()};$(id).append(b)})};
 const peek=o=>{quiet=true;reading=false;setOpen(o)};
 let built=false;const panel=()=>{if(built)return;built=true;
+ const kept=[0,0,0];COVERS.forEach((n,i)=>{const b=document.createElement('button'),m=new Image();b.className='cv';m.src=`tc-${i}.webp`;m.alt='';b.append(m,n);b.onclick=()=>{unlock();if(S.c!==i){kept[S.c]=S.p;if(S.m===TUNE[S.c])S.m=TUNE[i];S.c=i;S.p=kept[i];S.s=INSIDE[i];if(i)S.g=2;touch('cover','sky','friend');if(TUNES[S.m].length===2)reel(TUNES[S.m][1]).catch(()=>{});if(opened&&!S.u){quiet=true;music_off()}songNote()}peek(false);sync();save()};$('covers').append(b)});
  row('papers',PAPERS.map(p=>p[0]),'sw',i=>{S.p=i;touch('cover');peek(false)},'tp');
  row('ribbons',RIBBONS.map(q=>q[0]),'sw rb',i=>{S.r=i;touch('ribbon');peek(false)},RIBBONS.map(q=>q[1]));
  row('greets',GREETS.map(g=>g.join(' ')),'pl',i=>{S.g=i;touch('cover');peek(false)});
  row('friends',FRIENDS,'sw',i=>{S.w=i;touch('friend');peek(true)},'tf');
- row('skies',SKIES.map(s=>s[0]),'sw',i=>{S.s=i;touch('sky');peek(true)},'ts');
- row('tunes',TUNES.map(t=>t[0]),'pl',i=>{S.m=i;S.u='';$('song').value='';songNote();eject();quiet=false;const was=opened;setOpen(true);if(was)play(.05)});
+ row('tunes',TUNES.slice(3).map(t=>t[0]),'pl',i=>{S.m=i+3;S.u='';$('song').value='';songNote();eject();quiet=false;const was=opened;setOpen(true);if(was)play(.05)});
  row('when',DAYS.map(d=>d[0]),'pl',i=>{custom=i===3;S.d=custom?($('day').value||DAYS[1][1]):DAYS[i][1];if(custom)$('day').value=S.d});
  $('day').min=today;$('day').oninput=e=>{if(e.target.value){S.d=e.target.value;save()}};
  $('to').oninput=e=>{S.t=e.target.value;touch('note');quiet=true;if(!reading)setRead(true);save()};
@@ -333,20 +366,20 @@ const portrait=()=>{const k=[th,v,lit,rd,rx,rz,ox,oy,pad];th=v=lit=rd=ox=oy=0;rx
 const sent=n=>{count(n);count('/sent')};let url='';
 $('copy').onclick=async()=>{if(!S.t.trim()){$('to').scrollIntoView({block:'center'});$('to').focus();return}if(!ready)return;if(small.matches)S.u='';const card=clean(S),who=S.t.trim(),box=$('share'),im=new Image();im.alt='Your card';im.src=portrait();$('pre').replaceChildren(im);
  $('ready').textContent=who?`${who}’s card is ready`:'Your card is ready';$('msg').textContent=hosted?'Now share it. The surprise starts when they lift the cover.':'Links work once this site has its own web address.';$('url').hidden=true;$('link').textContent='Copy link';$('ways').classList.add('wait');box.showModal();if(!hosted)return;
- count('/share-opened');const nm=x=>x.toLowerCase().replace(/[^a-z]+/g,'-');for(const x of['card/'+nm(PAPERS[S.p][0]),'ribbon/'+nm(RIBBONS[ribbon()][0]),'greeting/'+nm(GREETS[S.g].join(' ')),'friend/'+nm(FRIENDS[S.w]),'sky/'+nm(SKIES[S.s][0]),'music/'+(S.u?'own-song':nm(TUNES[S.m][0]))])count('/picked/'+x);
+ count('/share-opened');const nm=x=>x.toLowerCase().replace(/[^a-z]+/g,'-');for(const x of['cover/'+nm(COVERS[S.c]),'colour/'+nm(COVERS[S.c]+' '+COLOURS[S.c][S.p][0]),...(S.c?[]:['bow/'+nm(RIBBONS[ribbon()][0]),'greeting/'+nm(GREETS[S.g].join(' '))]),'friend/'+nm(FRIENDS[S.w]),'music/'+(S.u?'own-song':nm(TUNES[S.m][0]))])count('/picked/'+x);
  url=await linkFor(card);const t=`${who?who+', there':'There'}’s a card for you: ${url}`;$('waL').href='https://wa.me/?text='+encodeURIComponent(t);$('sms').href='sms:?&body='+encodeURIComponent(t);$('any').onclick=()=>navigator.share({text:t}).then(()=>sent('/shared-other-app')).catch(()=>{});$('ways').classList.remove('wait')};
 $('sms').hidden=!matchMedia('(pointer:coarse)').matches;$('any').hidden=!navigator.share;
 $('waL').onclick=()=>sent('/whatsapp-tapped');$('sms').onclick=()=>sent('/messages-tapped');
 $('link').onclick=async()=>{sent('/link-copied');try{await navigator.clipboard.writeText(url);$('link').textContent='Copied ✓';$('msg').textContent='Link copied. Paste it to them anywhere.';clearTimeout(copied);copied=setTimeout(()=>{$('link').textContent='Copy link'},2600)}catch{$('url').value=url;$('url').hidden=false;$('url').select();$('msg').textContent='Press and hold the link to copy it.'}};
 $('shut').onclick=()=>$('share').close();$('share').onclick=e=>{if(e.target===$('share'))$('share').close()};
-$('more').onclick=()=>{$('share').close();S.t='';S.n=fresh().n;$('note').placeholder='Write them a little note';touch('note');fill();save();peek(false);$('panel').scrollTop=0;$('to').focus()};
+$('more').onclick=()=>{$('share').close();S.t='';S.n=fresh().n;$('note').placeholder='Write them a little note';document.querySelector('#panel h1').textContent='Pop-up greeting card';document.querySelector('#panel header p').textContent='Make one for someone you care about.';touch('note');fill();save();peek(false);$('panel').scrollTop=0;$('to').focus()};
 /* If the page does get zoomed, let the card area pinch back out */
 const vv=window.visualViewport;vv?.addEventListener('resize',()=>{const c=R3?.domElement;if(c)c.style.touchAction=vv.scale>1.02?'auto':''});
 const gift=()=>{const m=location.hash.match(/^#g=([\w-]+)$/);if(!m)return false;try{S=unpack(m[1]);return true}catch{return false}};
 
 const begin=async()=>{let g=gift();if(window.CARD){let o;try{o=await window.CARD}catch{$('wait').remove();$('hint').textContent='The card couldn’t load. Check your connection, then open the link again.';return}
  if(!o){$('wait').remove();$('hint').textContent='This card isn’t here any more. Cards are kept for 90 days.';$('exit').textContent='make a card';$('exit').hidden=false;$('exit').onclick=()=>{location.href=location.pathname};return}S=clean(o);g=true}
- if(!g)try{const s=localStorage.getItem('popup-card');if(s)S=clean(JSON.parse(s))}catch{}if(!g&&LATER)S.d='';if(!g&&small.matches)S.u='';
+ if(!g)try{const s=localStorage.getItem('popup-card-2027'),old=localStorage.getItem('popup-card');if(s)S=clean(JSON.parse(s));else if(old)S.f=str(JSON.parse(old).f,18)}catch{}if(!g&&LATER)S.d='';if(!g&&small.matches)S.u='';
  if(g){B.remove('make');B.add('open')}
  if(!g){panel();fill()}
  try{build()}catch(e){console.warn(e);$('wait').remove();$('hint').textContent=`This browser can’t show the card in 3D. ${g?`The note says: ${S.n}${S.f?' Love, '+S.f:''}`:''}`;return}
